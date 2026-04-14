@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Money, Sex & Power — What Really Matters</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Lora:ital,wght@0,400;0,500;1,400&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Playfair Display"', 'serif'],
+            body: ['Lora', 'serif'],
+            sans: ['Barlow', 'sans-serif'],
+          },
+          colors: {
+            gold: {
+              300: '#f5d98b',
+              400: '#e9c54a',
+              500: '#c9972e',
+              600: '#a67c1e',
+            },
+            parchment: {
+              50:  '#fdf8f0',
+              100: '#f9eed9',
+              200: '#f2deb7',
+            },
+            ink: {
+              900: '#0f0d09',
+              800: '#1c1810',
+              700: '#2e2a1f',
+              600: '#3e3929',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* ── Base ── */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Lora', serif;
+      transition: background-color .4s ease, color .4s ease;
+    }
+
+    /* ── Dark theme tokens ── */
+    .dark body { background: #0f0d09; color: #e8dfc8; }
+    .dark .bg-page { background: #0f0d09; }
+    .dark .bg-card { background: #1c1810; border-color: #3e3929; }
+    .dark .text-muted { color: #9b8f73; }
+    .dark .divider { border-color: #3e3929; }
+    .dark .pill { background: #2e2a1f; color: #e9c54a; }
+    .dark .verse-card { background: #1c1810; border-left: 3px solid #c9972e; }
+
+    /* ── Light theme tokens ── */
+    html:not(.dark) body { background: #fdf8f0; color: #1c1810; }
+    html:not(.dark) .bg-page { background: #fdf8f0; }
+    html:not(.dark) .bg-card { background: #fff; border-color: #f2deb7; }
+    html:not(.dark) .text-muted { color: #7a6f57; }
+    html:not(.dark) .divider { border-color: #f2deb7; }
+    html:not(.dark) .pill { background: #f9eed9; color: #a67c1e; }
+    html:not(.dark) .verse-card { background: #f9eed9; border-left: 3px solid #c9972e; }
+
+    /* ── Typography ── */
+    h1, h2, h3 { font-family: 'Playfair Display', serif; }
+    .gold { color: #c9972e; }
+    .dark .gold { color: #e9c54a; }
+
+    /* ── Header gradient overlay ── */
+    .hero-bg {
+      background-image:
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(201,151,46,.18) 0%, transparent 70%),
+        url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c9972e' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* ── Pill tags ── */
+    .pill {
+      display: inline-block;
+      font-family: 'Barlow', sans-serif;
+      font-size: .7rem;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: .25rem .75rem;
+      border-radius: 999px;
+    }
+
+    /* ── Section cards ── */
+    .bg-card {
+      border-width: 1px;
+      border-style: solid;
+      border-radius: 1rem;
+      transition: box-shadow .3s;
+    }
+    .bg-card:hover { box-shadow: 0 8px 32px rgba(201,151,46,.12); }
+
+    /* ── Verse cards ── */
+    .verse-card {
+      border-radius: .5rem;
+      padding: 1rem 1.25rem;
+      margin: 1rem 0;
+      cursor: pointer;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .verse-card:hover { transform: translateX(4px); box-shadow: 2px 4px 16px rgba(201,151,46,.15); }
+
+    /* ── Popup ── */
+    #popup-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.7);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      display: flex; align-items: center; justify-content: center;
+      padding: 1rem;
+      opacity: 0; pointer-events: none;
+      transition: opacity .3s;
+    }
+    #popup-overlay.active { opacity: 1; pointer-events: all; }
+
+    #popup-box {
+      max-width: 560px; width: 100%;
+      border-radius: 1.25rem;
+      padding: 2rem 2rem 1.5rem;
+      position: relative;
+      transform: translateY(20px) scale(.97);
+      transition: transform .3s;
+      box-shadow: 0 24px 60px rgba(0,0,0,.5);
+    }
+    .dark #popup-box { background: #1c1810; border: 1px solid #3e3929; }
+    html:not(.dark) #popup-box { background: #fff; border: 1px solid #f2deb7; }
+    #popup-overlay.active #popup-box { transform: none; }
+
+    /* ── Toggle switch ── */
+    .toggle-track {
+      width: 52px; height: 28px;
+      border-radius: 999px;
+      position: relative;
+      cursor: pointer;
+      transition: background .3s;
+    }
+    .dark .toggle-track { background: #3e3929; }
+    html:not(.dark) .toggle-track { background: #f2deb7; }
+    .toggle-thumb {
+      position: absolute; top: 4px; left: 4px;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: #c9972e;
+      transition: transform .3s;
+    }
+    .dark .toggle-thumb { transform: translateX(24px); }
+
+    /* ── Comparison table ── */
+    .comp-table td { padding: .55rem .75rem; font-size: .9rem; vertical-align: top; }
+    .comp-table tr { border-bottom: 1px solid; }
+    .dark .comp-table tr { border-color: #3e3929; }
+    html:not(.dark) .comp-table tr { border-color: #f2deb7; }
+    .comp-table td:first-child { font-family: 'Barlow', sans-serif; font-weight: 600; width: 90px; color: #c9972e; }
+
+    /* ── Fade-in animation ── */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity .6s ease, transform .6s ease;
+    }
+    .fade-up.visible { opacity: 1; transform: none; }
+
+    /* ── Quote pull ── */
+    .pull-quote {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(1.25rem, 3vw, 1.65rem);
+      line-height: 1.5;
+      position: relative;
+      padding: 1.5rem 2rem;
+    }
+    .pull-quote::before {
+      content: '\201C';
+      font-size: 5rem; line-height: 0;
+      position: absolute; top: 2rem; left: 0;
+      color: #c9972e; opacity: .4;
+    }
+
+    /* ── Nav ── */
+    nav { backdrop-filter: blur(12px); }
+    .dark nav { background: rgba(15,13,9,.85); border-bottom: 1px solid #2e2a1f; }
+    html:not(.dark) nav { background: rgba(253,248,240,.9); border-bottom: 1px solid #f2deb7; }
+
+    /* ── Scroll progress bar ── */
+    #progress-bar {
+      position: fixed; top: 0; left: 0; height: 3px;
+      background: linear-gradient(90deg, #c9972e, #e9c54a);
+      z-index: 2000;
+      transition: width .1s linear;
+      width: 0%;
+    }
+
+    /* ── Section number ── */
+    .sec-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 5rem;
+      line-height: 1;
+      font-weight: 900;
+      opacity: .07;
+      position: absolute;
+      top: -1rem; right: 1rem;
+      pointer-events: none;
+      user-select: none;
+    }
+    .dark .sec-num { color: #e9c54a; }
+    html:not(.dark) .sec-num { color: #c9972e; }
+  </style>
+</head>
+
+<body class="bg-page min-h-screen">
+
+  <!-- Progress Bar -->
+  <div id="progress-bar"></div>
+
+  <!-- ── NAV ── -->
+  <nav class="fixed top-0 left-0 right-0 z-50">
+    <div class="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between">
+      <span class="font-display font-bold text-sm tracking-wide gold">What Really Matters</span>
+      <div class="flex items-center gap-4">
+        <a href="#money" class="hidden sm:inline font-sans text-xs font-500 text-muted hover:text-gold-500 transition-colors">Money</a>
+        <a href="#sex" class="hidden sm:inline font-sans text-xs font-500 text-muted hover:text-gold-500 transition-colors">Relationships</a>
+        <a href="#power" class="hidden sm:inline font-sans text-xs font-500 text-muted hover:text-gold-500 transition-colors">Power</a>
+        <a href="#foundation" class="hidden sm:inline font-sans text-xs font-500 text-muted hover:text-gold-500 transition-colors">Foundation</a>
+        <!-- Dark/Light toggle -->
+        <button onclick="toggleTheme()" class="toggle-track" aria-label="Toggle theme">
+          <span class="toggle-thumb"></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── HERO ── -->
+  <header class="hero-bg pt-28 pb-16 px-4 text-center relative overflow-hidden">
+    <div class="max-w-3xl mx-auto fade-up">
+      <span class="pill mb-4">Biblical Wisdom for Real Life</span>
+      <h1 class="font-display text-4xl sm:text-5xl md:text-6xl font-black leading-tight mt-4 mb-6">
+        Money, Sex &amp; Power<br/><em class="gold">…and What Really Matters</em>
+      </h1>
+      <p class="font-body text-muted text-base sm:text-lg leading-relaxed max-w-xl mx-auto">
+        The world says success is these three things. History — and recent headlines — tell a very different story.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3 justify-center">
+        <a href="#money" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-sans text-sm font-600 bg-gold-500 text-ink-900 hover:bg-gold-400 transition-colors" style="background:#c9972e;color:#0f0d09;">
+          Start Reading ↓
+        </a>
+        <a href="#foundation" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-sans text-sm font-600 pill border border-current transition-colors">
+          The Foundation
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── INTRO PULL QUOTE ── -->
+  <section class="max-w-3xl mx-auto px-4 py-10 fade-up">
+    <blockquote class="pull-quote text-center">
+      Money can amplify who you are — but it cannot fix who you are.
+    </blockquote>
+  </section>
+
+  <hr class="divider max-w-3xl mx-auto border-t mx-4" />
+
+  <!-- ── CASE STUDIES ── -->
+  <section class="max-w-4xl mx-auto px-4 py-12 fade-up">
+    <span class="pill">Real Examples</span>
+    <h2 class="font-display text-3xl font-bold mt-3 mb-6">When Success Isn't Enough</h2>
+    <div class="grid sm:grid-cols-2 gap-5">
+
+      <div class="bg-card p-6 relative overflow-hidden">
+        <span class="sec-num">01</span>
+        <div class="pill mb-3">Wealth &amp; Influence</div>
+        <h3 class="font-display text-xl font-bold mb-2">Sean "Diddy" Combs</h3>
+        <p class="text-muted text-sm leading-relaxed">Wealth. Influence. Global recognition. Every marker of success — yet a life that unraveled publicly. Talent and fortune couldn't substitute for character.</p>
+        <div class="verse-card mt-4" onclick="openPopup('proverbs16')">
+          <p class="font-sans text-xs text-muted uppercase tracking-widest mb-1">Tap for Scripture</p>
+          <p class="font-display italic text-sm gold">"Pride goes before destruction…" — Prov. 16:18</p>
+        </div>
+      </div>
+
+      <div class="bg-card p-6 relative overflow-hidden">
+        <span class="sec-num">02</span>
+        <div class="pill mb-3">Talent &amp; Discipline</div>
+        <h3 class="font-display text-xl font-bold mb-2">Tiger Woods</h3>
+        <p class="text-muted text-sm leading-relaxed">One of the greatest athletes who ever lived. Disciplined, focused, brilliant in his craft. Yet private choices created public collapse. Intelligence builds success — it cannot guide character.</p>
+        <div class="verse-card mt-4" onclick="openPopup('proverbs4')">
+          <p class="font-sans text-xs text-muted uppercase tracking-widest mb-1">Tap for Scripture</p>
+          <p class="font-display italic text-sm gold">"Guard your heart, for everything flows from it." — Prov. 4:23</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── MONEY ── -->
+  <section id="money" class="max-w-4xl mx-auto px-4 py-12 fade-up">
+    <span class="pill">Section 01</span>
+    <h2 class="font-display text-3xl sm:text-4xl font-bold mt-3 mb-2">Money</h2>
+    <p class="text-muted font-body text-sm mb-8">A tool — or a trap?</p>
+
+    <div class="bg-card p-6 sm:p-8 mb-6">
+      <p class="font-body leading-relaxed mb-4">Money is not evil. But without a moral foundation, it becomes a megaphone for who you truly are — amplifying generosity <em>or</em> greed, discipline <em>or</em> addiction, compassion <em>or</em> entitlement.</p>
+      <p class="font-body leading-relaxed">The question isn't <strong>how much</strong> you have. The question is <strong>who you become</strong> in the having of it.</p>
+
+      <table class="comp-table w-full mt-6">
+        <tbody>
+          <tr>
+            <td>Without God</td>
+            <td class="text-muted">Entitlement. Hoarding. Using people to gain more.</td>
+          </tr>
+          <tr>
+            <td>With God</td>
+            <td>A tool to bless others, build community, and serve the least.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid sm:grid-cols-3 gap-4">
+      <div class="verse-card" onclick="openPopup('matthew633')">
+        <p class="font-sans text-xs uppercase tracking-widest text-muted mb-1">Matthew 6:33</p>
+        <p class="font-display italic text-sm">"Seek first His kingdom…"</p>
+        <p class="font-sans text-xs text-muted mt-2">Tap to explore →</p>
+      </div>
+      <div class="verse-card" onclick="openPopup('1tim610')">
+        <p class="font-sans text-xs uppercase tracking-widest text-muted mb-1">1 Timothy 6:10</p>
+        <p class="font-display italic text-sm">"The love of money is a root of all kinds of evil…"</p>
+        <p class="font-sans text-xs text-muted mt-2">Tap to explore →</p>
+      </div>
+      <div class="verse-card" onclick="openPopup('luke1210')">
+        <p class="font-sans text-xs uppercase tracking-widest text-muted mb-1">Luke 12:15</p>
+        <p class="font-display italic text-sm">"Life does not consist in an abundance of possessions."</p>
+        <p class="font-sans text-xs text-muted mt-2">Tap to explore →</p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider max-w-3xl mx-auto border-t mx-4" />
+
+  <!-- ── SEX / RELATIONSHIPS ── -->
+  <section id="sex" class="max-w-4xl mx-auto px-4 py-12 fade-up">
+    <span class="pill">Section 02</span>
+    <h2 class="font-display text-3xl sm:text-4xl font-bold mt-3 mb-2">Sex &amp; Relationships</h2>
+    <p class="text-muted font-body text-sm mb-8">Connection — or exploitation?</p>
+
+    <div class="bg-card p-6 sm:p-8 mb-6">
+      <p class="font-body leading-relaxed mb-4">Intimacy was designed for covenant — a space of radical trust, respect, and mutual flourishing. When removed from that context, it becomes transactional. People become objects. Wounds multiply.</p>
+      <p class="font-body leading-relaxed">Biblical wisdom doesn't fear desire — it frames it. Desire without wisdom becomes destruction.</p>
+
+      <table class="comp-table w-full mt-6">
+        <tbody>
+          <tr>
+            <td>Without God</td>
+            <td class="text-muted">Exploitation. Addiction. Broken trust. People used for pleasure, then discarded.</td>
+          </tr>
+          <tr>
+            <td>With God</td>
+            <td>Respect. Grace. Commitment. Relationships built on the kind of love that chooses the other person even when it's costly.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid sm:grid-cols-3 gap-4">
+      <div class="verse-card" onclick="openPopup('1cor13')">
+        <p class="font-sans text-xs uppercase tracking-widest text-muted mb-1">1 Corinthians 13:4–5</p>
+        <p class="font-display italic text-sm">"Love is patient, love is kind…"</p>
+        <p class="font-sans text-xs text-muted mt-2">Tap to explore →</p>
+      </div>
+      <div class="verse-card" onclick="openPopup('eph528')">
+        <p class="font-sans text-xs uppercase tracking-widest text-muted mb-1">Ephesians 5:28</p>
+        <p class="font-display italic text-sm">"Husbands ought to love their wives as their own bodies…"</p>
+        <p class="font-sans text-xs text-muted mt-2">Tap to explore →</p>
+      </div>
+      <div class="verse-card" onclick="openPopup('heb134')">
+        <p class="font-sans text-xs uppercase tracking-widest text-muted mb-1">Hebrews 13:4</p>
+        <p class="font-display italic text-sm">"Marriage should be honored by all…"</p>
+        <p class="font-sans text-xs text-muted mt-2">Tap to explore →</p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider max-w-3xl mx-auto border-t mx-4" />
+
+  <!-- ── POWER ── -->
+  <section id="power" class="max-w-4xl mx-auto px-4 py-12 fade-up">
+    <span class="pill">Section 03</span>
+    <h2 class="font-display text-3xl sm:text-4xl font-bold mt-3 mb-2">Power</h2>
+    <p class="text-muted font-body text-sm mb-8">Service — or domination?</p>
+
+    <div class="bg-card p-6 sm:p-8 mb-6">
+      <p class="font-body leading-relaxed mb-4">Power is influence. It's the ability to shape outcomes, move people, determine what happens next. Every person has some form of it — as a parent, a boss, a friend, a citizen.</p>
+      <p class="font-body leading-relaxed">Without accountability, power corrupts — not occasionally, but reliably. With wisdom, power becomes service: the greatest use of influence is to lift others.</p>
+
+      <table class="comp-table w-full mt-6">
+        <tbody>
+          <tr>
+            <td>Without God</td>
+            <td class="text-muted">Domination. Silencing others. Using position to protect self-interest.</td>
+          </tr>
+          <tr>
+            <td>With God</td>
+            <td>Servant leadership. Using authority to protect the vulnerable, tell the truth, and build others up.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid sm:grid-cols-3 gap-4">
+      <div class="verse-card" onclick="openPopup('mark1043')">
+        <p class="font-sans text-xs uppercase tracking-widest text-muted mb-1">Mark 10:43–44</p>
+        <p class="font-display italic text-sm">"Whoever wants to become great… must be your servant."</p>
+        <p class="font-sans text-xs text-muted mt-2">Tap to explore →</p>
+      </div>
+      <div class="verse-card" onclick="openPopup('mic68')">
+        <p class="font-sans text-xs uppercase tracking-widest text-muted mb-1">Micah 6:8</p>
+        <p class="font-display italic text-sm">"Act justly, love mercy, walk humbly…"</p>
+        <p class="font-sans text-xs text-muted mt-2">Tap to explore →</p>
+      </div>
+      <div class="verse-card" onclick="openPopup('rom133')">
+        <p class="font-sans text-xs uppercase tracking-widest text-muted mb-1">Romans 13:1</p>
+        <p class="font-display italic text-sm">"There is no authority except from God."</p>
+        <p class="font-sans text-xs text-muted mt-2">Tap to explore →</p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider max-w-3xl mx-auto border-t mx-4" />
+
+  <!-- ── FOUNDATION ── -->
+  <section id="foundation" class="max-w-4xl mx-auto px-4 py-12 fade-up">
+    <span class="pill">The Foundation</span>
+    <h2 class="font-display text-3xl sm:text-4xl font-bold mt-3 mb-6">The Missing Piece: Biblical Common Sense</h2>
+
+    <p class="font-body leading-relaxed mb-6 text-muted">At its core, Biblical teaching isn't complicated. It comes down to foundational truths that don't change regardless of culture, era, or circumstance.</p>
+
+    <div class="grid sm:grid-cols-3 gap-4 mb-10">
+      <div class="bg-card p-5 text-center">
+        <div class="text-3xl mb-3">🧍</div>
+        <p class="font-display font-bold text-base mb-1">Every person matters</p>
+        <p class="text-muted text-sm">Made in the image of God — every human being carries inherent dignity.</p>
+      </div>
+      <div class="bg-card p-5 text-center">
+        <div class="text-3xl mb-3">⚖️</div>
+        <p class="font-display font-bold text-base mb-1">You are accountable</p>
+        <p class="text-muted text-sm">How you treat others is a spiritual matter. No one escapes the weight of their choices.</p>
+      </div>
+      <div class="bg-card p-5 text-center">
+        <div class="text-3xl mb-3">🌿</div>
+        <p class="font-display font-bold text-base mb-1">Character over status</p>
+        <p class="text-muted text-sm">Who you are when no one is watching matters infinitely more than your title or net worth.</p>
+      </div>
+    </div>
+
+    <!-- Golden Rule highlight -->
+    <div class="bg-card p-6 sm:p-8 text-center relative overflow-hidden mb-8">
+      <div class="sec-num" style="top:-.5rem;right:.5rem;font-size:7rem;opacity:.05">✦</div>
+      <p class="font-sans text-xs uppercase tracking-widest text-muted mb-3">The Golden Rule — Matthew 7:12</p>
+      <blockquote class="font-display text-2xl sm:text-3xl font-bold italic gold leading-snug">
+        "Treat others the way you want to be treated."
+      </blockquote>
+      <p class="font-body text-muted text-sm mt-4 max-w-md mx-auto">That's not just spiritual advice. That is the most practical, time-tested human operating system ever written.</p>
+      <button class="mt-4 pill border border-current hover:opacity-80 transition-opacity" onclick="openPopup('matt712')">Read the full passage →</button>
+    </div>
+
+    <!-- What happens without / with -->
+    <div class="grid sm:grid-cols-2 gap-5">
+      <div class="bg-card p-6 border-l-4" style="border-left-color:#ef4444;">
+        <h3 class="font-display text-xl font-bold mb-4">Without It…</h3>
+        <ul class="space-y-3">
+          <li class="flex gap-3"><span class="text-red-400 mt-0.5">✗</span><div><strong>Money</strong> becomes entitlement</div></li>
+          <li class="flex gap-3"><span class="text-red-400 mt-0.5">✗</span><div><strong>Sex</strong> becomes exploitation</div></li>
+          <li class="flex gap-3"><span class="text-red-400 mt-0.5">✗</span><div><strong>Power</strong> becomes domination</div></li>
+          <li class="flex gap-3"><span class="text-red-400 mt-0.5">✗</span><div>Consequences follow — personally, publicly, spiritually</div></li>
+        </ul>
+      </div>
+      <div class="bg-card p-6 border-l-4" style="border-left-color:#22c55e;">
+        <h3 class="font-display text-xl font-bold mb-4">With It…</h3>
+        <ul class="space-y-3">
+          <li class="flex gap-3"><span class="text-green-400 mt-0.5">✓</span><div><strong>Money</strong> becomes a tool to bless others</div></li>
+          <li class="flex gap-3"><span class="text-green-400 mt-0.5">✓</span><div><strong>Relationships</strong> are built on respect &amp; grace</div></li>
+          <li class="flex gap-3"><span class="text-green-400 mt-0.5">✓</span><div><strong>Power</strong> becomes service &amp; responsibility</div></li>
+          <li class="flex gap-3"><span class="text-green-400 mt-0.5">✓</span><div>You give mercy even when you could take advantage</div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── MORE VERSES ── -->
+  <section class="max-w-4xl mx-auto px-4 py-12 fade-up">
+    <span class="pill">More Scripture</span>
+    <h2 class="font-display text-2xl font-bold mt-3 mb-6">Wisdom That Holds</h2>
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div class="verse-card" onclick="openPopup('john316')">
+        <p class="font-sans text-xs uppercase tracking-widest text-muted mb-1">John 3:16</p>
+        <p class="font-display italic text-sm gold">"For God so loved the world…"</p>
+        <p class="text-muted text-xs mt-1">The foundation of why every person matters</p>
+      </div>
+      <div class="verse-card" onclick="openPopup('james27')">
+        <p class="font-sans text-xs uppercase tracking-widest text-muted mb-1">James 2:17</p>
+        <p class="font-display italic text-sm gold">"Faith by itself, if it is not accompanied by action, is dead."</p>
+        <p class="text-muted text-xs mt-1">Belief must show up in behavior</p>
+      </div>
+      <div class="verse-card" onclick="openPopup('gal522')">
+        <p class="font-sans text-xs uppercase tracking-widest text-muted mb-1">Galatians 5:22–23</p>
+        <p class="font-display italic text-sm gold">"The fruit of the Spirit is love, joy, peace…"</p>
+        <p class="text-muted text-xs mt-1">What a truly transformed life looks like</p>
+      </div>
+      <div class="verse-card" onclick="openPopup('prov31')">
+        <p class="font-sans text-xs uppercase tracking-widest text-muted mb-1">Proverbs 3:5–6</p>
+        <p class="font-display italic text-sm gold">"Trust in the Lord with all your heart…"</p>
+        <p class="text-muted text-xs mt-1">The antidote to pride and self-sufficiency</p>
+      </div>
+      <div class="verse-card" onclick="openPopup('phil48')">
+        <p class="font-sans text-xs uppercase tracking-widest text-muted mb-1">Philippians 4:8</p>
+        <p class="font-display italic text-sm gold">"Whatever is true… think about such things."</p>
+        <p class="text-muted text-xs mt-1">What you feed your mind shapes your life</p>
+      </div>
+      <div class="verse-card" onclick="openPopup('rom122')">
+        <p class="font-sans text-xs uppercase tracking-widest text-muted mb-1">Romans 12:2</p>
+        <p class="font-display italic text-sm gold">"Do not conform to the pattern of this world…"</p>
+        <p class="text-muted text-xs mt-1">The world's definition of success is a trap</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CLOSE / BOTTOM LINE ── -->
+  <section class="max-w-3xl mx-auto px-4 py-16 text-center fade-up">
+    <span class="pill mb-6 block">The Bottom Line</span>
+    <h2 class="font-display text-3xl sm:text-4xl font-black leading-tight mb-6">
+      People won't remember<br/><span class="gold">how much you had.</span><br/>They will remember<br/><em>how you treated them.</em>
+    </h2>
+    <p class="font-body text-muted leading-relaxed mb-8 max-w-xl mx-auto">
+      You can have all the success in the world and still lose your life piece by piece. Or you can build on something stronger — principles that don't change, rooted in respect, humility, and love for others.
+    </p>
+    <div class="bg-card p-6 sm:p-8 inline-block rounded-2xl max-w-md text-left">
+      <p class="font-sans text-xs uppercase tracking-widest text-muted mb-3">A Final Word</p>
+      <blockquote class="font-display italic text-lg gold leading-snug mb-3">
+        "What does it profit a man to gain the whole world and lose his own soul?"
+      </blockquote>
+      <p class="font-sans text-xs text-muted">— Jesus, Mark 8:36</p>
+      <button class="mt-4 pill border border-current hover:opacity-80 transition-opacity text-xs" onclick="openPopup('mark836')">Read in context →</button>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ── -->
+  <footer class="border-t divider text-center py-8 px-4">
+    <p class="font-sans text-xs text-muted">Built on timeless truth. All scripture from the Holy Bible (NIV &amp; ESV).</p>
+  </footer>
+
+  <!-- ── POPUP OVERLAY ── -->
+  <div id="popup-overlay" onclick="closePopupOutside(event)">
+    <div id="popup-box">
+      <button onclick="closePopup()" class="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center text-muted hover:opacity-60 transition-opacity font-sans text-lg" style="background:rgba(128,100,50,.15)">×</button>
+      <p id="popup-ref" class="font-sans text-xs uppercase tracking-widest text-muted mb-2"></p>
+      <h3 id="popup-title" class="font-display text-xl font-bold mb-3 gold"></h3>
+      <blockquote id="popup-verse" class="font-body italic leading-relaxed mb-4" style="font-size:1rem;"></blockquote>
+      <p id="popup-context" class="font-body text-muted leading-relaxed text-sm"></p>
+      <div id="popup-apply" class="mt-4 p-4 rounded-xl" style="background:rgba(201,151,46,.08);">
+        <p class="font-sans text-xs uppercase tracking-widest text-muted mb-1">Apply It</p>
+        <p id="popup-apply-text" class="font-body text-sm leading-relaxed"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SCRIPTS ── -->
+  <script>
+    // ── Theme toggle ──
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    // ── Scroll progress ──
+    window.addEventListener('scroll', () => {
+      const el = document.getElementById('progress-bar');
+      const pct = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+      el.style.width = pct + '%';
+    });
+
+    // ── Fade-in on scroll ──
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+    // ── Bible data ──
+    const VERSES = {
+      proverbs16: {
+        ref: 'Proverbs 16:18 — ESV',
+        title: 'Pride Goes Before the Fall',
+        verse: '"Pride goes before destruction, and a haughty spirit before a fall."',
+        context: 'The ancient writer of Proverbs observed what we see play out in headlines again and again: unchecked pride — the belief that the rules don\'t apply to you — creates a blindness that leads directly to ruin. When power, fame, or wealth removes accountability, pride fills the vacuum. And pride does not protect. It destroys.',
+        apply: 'Ask yourself: who in your life has permission to tell you the truth? If the answer is "no one," that is the warning sign.'
+      },
+      proverbs4: {
+        ref: 'Proverbs 4:23 — NIV',
+        title: 'Guard Your Heart',
+        verse: '"Above all else, guard your heart, for everything you do flows from it."',
+        context: 'The ancient Hebrews understood the "heart" as the seat of will, emotion, and identity — the engine of all behavior. Whatever you allow to take root there will eventually show up in your actions, your choices, your relationships. Talent, discipline, and intelligence are all downstream of what you cultivate in your heart.',
+        apply: 'What are you feeding your heart? Media, relationships, habits, thought patterns — all of these are inputs. What you allow in shapes who you become.'
+      },
+      matthew633: {
+        ref: 'Matthew 6:33 — NIV',
+        title: 'Seek First',
+        verse: '"But seek first his kingdom and his righteousness, and all these things will be given to you as well."',
+        context: 'Jesus is not saying ignore money or provision. He\'s reordering priorities. When righteousness — right character, right relationships, right alignment with God — comes first, the other things find their proper place. But when money, status, or approval are first, nothing else works right.',
+        apply: 'Before you make a financial decision, a career move, or a major choice — ask: does this align with my values, or does it compromise them for gain?'
+      },
+      '1tim610': {
+        ref: '1 Timothy 6:10 — NIV',
+        title: 'The Love of Money',
+        verse: '"For the love of money is a root of all kinds of evil. Some people, eager for money, have wandered from the faith and pierced themselves with many griefs."',
+        context: 'This verse is often misquoted as "money is the root of all evil." But the text is precise: it is the love of money — the elevation of wealth as an ultimate value — that corrupts. Money itself is morally neutral. Desire for it, above integrity and relationships, is the trap.',
+        apply: 'Is there a financial decision you\'re considering that requires compromising someone else? That is the exact moment this verse is speaking to.'
+      },
+      luke1210: {
+        ref: 'Luke 12:15 — NIV',
+        title: 'Life Is Not Possessions',
+        verse: '"Watch out! Be on your guard against all kinds of greed; life does not consist in an abundance of possessions."',
+        context: 'Jesus says this after someone asks him to settle a financial dispute. He redirects entirely — not to the money question, but to the heart condition driving it. Greed, Jesus warns, is subtle. It disguises itself as security, ambition, hard work. But at its core it is the belief that more stuff equals more life. It doesn\'t.',
+        apply: 'List the three things you most want right now. Then ask: if I had all of them, would I be at peace? If not — what would?'
+      },
+      '1cor13': {
+        ref: '1 Corinthians 13:4–7 — NIV',
+        title: 'What Love Actually Is',
+        verse: '"Love is patient, love is kind. It does not envy, it does not boast, it is not proud. It does not dishonor others, it is not self-seeking, it is not easily angered, it keeps no record of wrongs."',
+        context: 'This description of love is not primarily about romance — it\'s about the nature of genuine, agape love: the kind that chooses the other person even at cost to self. Every item in Paul\'s list is a battle against ego. Love, truly practiced, is an act of will as much as feeling.',
+        apply: 'Read each phrase and apply it to your most important relationship. Which one is hardest for you right now? Start there.'
+      },
+      eph528: {
+        ref: 'Ephesians 5:25–28 — NIV',
+        title: 'The Standard of Love',
+        verse: '"Husbands, love your wives, just as Christ loved the church and gave himself up for her… husbands ought to love their wives as their own bodies."',
+        context: 'Paul sets a staggering standard: love your partner the way Christ loved — sacrificially, without condition, willing to give yourself up. This isn\'t weakness; it\'s the highest form of strength. A relationship built on this standard has no room for exploitation, manipulation, or using the other person as an object.',
+        apply: 'In your closest relationship — are you primarily asking "what can I get?" or "what can I give?" The answer shapes everything.'
+      },
+      heb134: {
+        ref: 'Hebrews 13:4 — NIV',
+        title: 'Honor the Covenant',
+        verse: '"Marriage should be honored by all, and the marriage bed kept pure, for God will judge the adulterer and all the sexually immoral."',
+        context: 'Honor here is the key word. It means to treat something as weighty, precious, worth protecting. The covenant of marriage — and by extension, all deep relational commitments — is a sacred space. When boundaries are violated, trust is not just broken between two people. It fractures the foundation of the relationship entirely.',
+        apply: 'What commitments have you made that deserve more honor than you\'re currently giving them?'
+      },
+      mark1043: {
+        ref: 'Mark 10:43–44 — NIV',
+        title: 'Greatness Redefined',
+        verse: '"Whoever wants to become great among you must be your servant, and whoever wants to be first must be slave of all."',
+        context: 'Jesus flips the entire power structure. In every human system, power flows to the top and others serve the powerful. Jesus says true greatness flows the other direction: the greatest leaders serve the most people. This is not weakness. It is the most durable and impactful form of leadership ever practiced.',
+        apply: 'Think of someone with authority over you who actually serves you. What does their leadership feel like, compared to someone who uses power for themselves?'
+      },
+      mic68: {
+        ref: 'Micah 6:8 — NIV',
+        title: 'What God Actually Requires',
+        verse: '"He has shown you, O mortal, what is good. And what does the Lord require of you? To act justly and to love mercy and to walk humbly with your God."',
+        context: 'The prophet Micah cuts through centuries of religious complexity to three requirements: justice (right action), mercy (compassion even when not owed), and humility (the acknowledgment that you are not the center of the story). These three — justice, mercy, humility — form the backbone of a character that power cannot corrupt.',
+        apply: 'In your current position of influence — however large or small — are you acting justly? Are you showing mercy? Are you staying humble?'
+      },
+      rom133: {
+        ref: 'Romans 13:1 — NIV',
+        title: 'Authority and Accountability',
+        verse: '"Let everyone be subject to the governing authorities, for there is no authority except that which God has established."',
+        context: 'Paul\'s point is not blind submission — he himself defied unjust authority. The deeper truth is that all authority is delegated, not self-generated. Those who hold power do not own it. They are stewards of it. And stewards are accountable to a higher standard than their own desires.',
+        apply: 'Whatever authority you hold — in your home, your workplace, your community — ask: am I using this as a steward, or as an owner?'
+      },
+      matt712: {
+        ref: 'Matthew 7:12 — NIV',
+        title: 'The Golden Rule',
+        verse: '"So in everything, do to others what you would have them do to you, for this sums up the Law and the Prophets."',
+        context: 'Jesus calls this the summary of all moral teaching — the Law and the Prophets were thousands of years of human wisdom about how to live together. He distills it to one sentence. The key word is "everything" — not just in church, not just when it\'s convenient, but in every transaction, every conversation, every decision. How would I want to be treated here?',
+        apply: 'Before your next difficult conversation, contract, or conflict — ask: if the roles were reversed, how would I want this handled?'
+      },
+      mark836: {
+        ref: 'Mark 8:36 — NIV',
+        title: 'The Most Urgent Question',
+        verse: '"What good is it for someone to gain the whole world, yet forfeit their soul?"',
+        context: 'This is perhaps Jesus\' sharpest rhetorical question. He\'s not talking about literal transactions. He\'s asking: what is the cost of a life built on the wrong foundation? You can accumulate everything the world says matters — wealth, status, pleasure, fame — and arrive at the end having lost the one thing that cannot be replaced: yourself. Your integrity. Your soul.',
+        apply: 'What are you currently trading your soul for? Is it worth it?'
+      },
+      john316: {
+        ref: 'John 3:16 — NIV',
+        title: 'The Foundation of Human Value',
+        verse: '"For God so loved the world that he gave his one and only Son, that whoever believes in him shall not perish but have eternal life."',
+        context: 'This verse is the foundation of why every person matters. If God values human beings enough to sacrifice for them, then no person is disposable, exploitable, or beneath consideration. Every person you interact with — regardless of their status, wealth, or usefulness to you — carries this same weight of worth.',
+        apply: 'Think about someone you\'ve been tempted to dismiss or overlook. How does this verse reframe how you should treat them?'
+      },
+      james27: {
+        ref: 'James 2:17 — NIV',
+        title: 'Faith That Shows Up',
+        verse: '"In the same way, faith by itself, if it is not accompanied by action, is dead."',
+        context: 'James is blunt: belief without behavior is not real belief. It\'s comfortable theology. The person who says they love people but treats them with contempt, who claims to value integrity but cuts corners when no one is watching — their faith is decorative, not real. What you actually believe shows up in how you act.',
+        apply: 'What do you say you believe about how people should be treated? Does your behavior in the last 7 days confirm or contradict that?'
+      },
+      gal522: {
+        ref: 'Galatians 5:22–23 — NIV',
+        title: 'The Fruit of a Transformed Life',
+        verse: '"But the fruit of the Spirit is love, joy, peace, forbearance, kindness, goodness, faithfulness, gentleness and self-control. Against such things there is no law."',
+        context: 'Notice these are called fruit — not achievements, not performance metrics. Fruit grows from a living thing that is rooted in the right soil. These qualities cannot be faked long-term. They emerge from a life genuinely connected to something deeper. And notice: none of them are about wealth, fame, or power. They are entirely about character and relationship.',
+        apply: 'Which of these qualities is most absent in your life right now? What would it look like to cultivate it this week?'
+      },
+      prov31: {
+        ref: 'Proverbs 3:5–6 — NIV',
+        title: 'Trust Over Control',
+        verse: '"Trust in the Lord with all your heart and lean not on your own understanding; in all your ways submit to him, and he will make your paths straight."',
+        context: 'The call to not lean on your own understanding is radical in a culture that worships intelligence and self-sufficiency. It doesn\'t mean stop thinking — it means hold your certainty loosely. The smartest person in the room is often the one most blind to what they\'re missing. Wisdom begins with the humility to admit you don\'t have all the answers.',
+        apply: 'What is a situation where your "own understanding" may be steering you wrong? Where would humility and trust open a different path?'
+      },
+      phil48: {
+        ref: 'Philippians 4:8 — NIV',
+        title: 'What You Think On',
+        verse: '"Finally, brothers and sisters, whatever is true, whatever is noble, whatever is right, whatever is pure, whatever is lovely, whatever is admirable — if anything is excellent or praiseworthy — think about such things."',
+        context: 'Paul understood something modern neuroscience confirms: your mind is shaped by what you feed it. The content you consume, the conversations you have, the narratives you rehearse — they literally reshape your thinking and perception. You cannot think your way to a corrupt life while filling your mind with true, noble, and pure things — and vice versa.',
+        apply: 'Look at what you\'ve consumed in the last 48 hours — media, conversations, content. Does it fall into Paul\'s categories? What would you change?'
+      },
+      rom122: {
+        ref: 'Romans 12:2 — NIV',
+        title: 'Renew Your Mind',
+        verse: '"Do not conform to the pattern of this world, but be transformed by the renewing of your mind. Then you will be able to test and approve what God\'s will is — his good, pleasing and perfect will."',
+        context: 'The "pattern of this world" is a system of values — money, image, status, power, pleasure — that shapes behavior without people even realizing it. To be transformed, Paul says, requires active renewal: deliberately choosing different inputs, different frameworks, different measures of success. Transformation is not automatic. It requires intentional reprogramming.',
+        apply: 'In what area of your life are you most conformed to the world\'s pattern? What would it take to actually renew your thinking there?'
+      },
+    };
+
+    function openPopup(key) {
+      const v = VERSES[key];
+      if (!v) return;
+      document.getElementById('popup-ref').textContent = v.ref;
+      document.getElementById('popup-title').textContent = v.title;
+      document.getElementById('popup-verse').textContent = v.verse;
+      document.getElementById('popup-context').textContent = v.context;
+      document.getElementById('popup-apply-text').textContent = v.apply;
+      document.getElementById('popup-overlay').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closePopup() {
+      document.getElementById('popup-overlay').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    function closePopupOutside(e) {
+      if (e.target === document.getElementById('popup-overlay')) closePopup();
+    }
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closePopup(); });
+  </script>
+</body>
+</html>
