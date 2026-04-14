@@ -10,205 +10,139 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;0,9..144,900;1,9..144,400&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --ink: #1a1613;
-    --cream: #f2ead8;
-    --paper: #e8dec4;
-    --burgundy: #7a1f1f;
-    --amber: #d97706;
-    --sage: #4a5d3a;
+    --ink: #1a1613; --cream: #f2ead8; --paper: #e8dec4;
+    --burgundy: #7a1f1f; --amber: #d97706; --sage: #4a5d3a;
   }
   body {
-    font-family: 'Fraunces', serif;
-    background: var(--cream);
-    color: var(--ink);
+    font-family: 'Fraunces', serif; background: var(--cream); color: var(--ink);
     background-image:
       radial-gradient(circle at 20% 10%, rgba(122,31,31,0.04) 0%, transparent 40%),
       radial-gradient(circle at 80% 80%, rgba(217,119,6,0.05) 0%, transparent 40%);
   }
   .font-mono { font-family: 'JetBrains Mono', monospace; }
   .font-display { font-family: 'Fraunces', serif; font-variation-settings: "opsz" 144; }
-  .ink { color: var(--ink); }
-  .bg-ink { background: var(--ink); }
-  .bg-paper { background: var(--paper); }
-  .bg-burgundy { background: var(--burgundy); }
-  .text-burgundy { color: var(--burgundy); }
-  .text-amber-ink { color: var(--amber); }
-  .text-sage { color: var(--sage); }
+  .bg-ink { background: var(--ink); } .bg-paper { background: var(--paper); }
+  .text-burgundy { color: var(--burgundy); } .text-sage { color: var(--sage); }
   .border-ink { border-color: var(--ink); }
-  .border-burgundy { border-color: var(--burgundy); }
-
   .paper-card {
-    background: var(--cream);
-    border: 2px solid var(--ink);
-    box-shadow: 6px 6px 0 var(--ink);
-    position: relative;
+    background: var(--cream); border: 2px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink); position: relative;
   }
   .paper-card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image:
-      repeating-linear-gradient(0deg, transparent, transparent 31px, rgba(26,22,19,0.04) 31px, rgba(26,22,19,0.04) 32px);
+    content: ''; position: absolute; inset: 0;
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 31px, rgba(26,22,19,0.04) 31px, rgba(26,22,19,0.04) 32px);
     pointer-events: none;
   }
-  .choice-btn {
-    transition: all 0.15s ease;
-    border: 1.5px solid var(--ink);
-    background: var(--cream);
-  }
+  .choice-btn { transition: all 0.15s ease; border: 1.5px solid var(--ink); background: var(--cream); }
   .choice-btn:hover:not(:disabled) {
-    background: var(--ink);
-    color: var(--cream);
-    transform: translate(-2px, -2px);
-    box-shadow: 4px 4px 0 var(--burgundy);
+    background: var(--ink); color: var(--cream);
+    transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--burgundy);
   }
-  .choice-btn.correct {
-    background: var(--sage);
-    color: var(--cream);
-    border-color: var(--sage);
-  }
-  .choice-btn.wrong {
-    background: var(--burgundy);
-    color: var(--cream);
-    border-color: var(--burgundy);
-  }
+  .choice-btn.correct { background: var(--sage); color: var(--cream); border-color: var(--sage); }
+  .choice-btn.wrong { background: var(--burgundy); color: var(--cream); border-color: var(--burgundy); }
   .choice-btn:disabled { cursor: not-allowed; }
-
-  .timer-pulse {
-    animation: pulse 1s ease-in-out infinite;
-  }
-  @keyframes pulse {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.05); color: var(--burgundy); }
-  }
-
+  .timer-pulse { animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { transform: scale(1);} 50% { transform: scale(1.05); color: var(--burgundy);} }
   .stamp {
-    display: inline-block;
-    border: 2px solid var(--burgundy);
-    color: var(--burgundy);
-    padding: 2px 10px;
-    font-family: 'JetBrains Mono', monospace;
-    font-weight: 800;
-    font-size: 10px;
-    letter-spacing: 0.15em;
-    transform: rotate(-3deg);
-    text-transform: uppercase;
+    display: inline-block; border: 2px solid var(--burgundy); color: var(--burgundy);
+    padding: 2px 10px; font-family: 'JetBrains Mono', monospace; font-weight: 800;
+    font-size: 10px; letter-spacing: 0.15em; transform: rotate(-3deg); text-transform: uppercase;
   }
-
-  .progress-bar {
-    height: 6px;
-    background: var(--paper);
-    border: 1px solid var(--ink);
-    overflow: hidden;
-  }
-  .progress-fill {
-    height: 100%;
-    background: var(--ink);
-    transition: width 0.3s ease;
-  }
-
-  .fade-in {
-    animation: fadeIn 0.4s ease-out;
-  }
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
+  .progress-bar { height: 6px; background: var(--paper); border: 1px solid var(--ink); overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--ink); transition: width 0.3s ease; }
+  .fade-in { animation: fadeIn 0.4s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px);} to { opacity: 1; transform: translateY(0);} }
   .rule-label {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10px;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--ink);
-    opacity: 0.6;
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--ink); opacity: 0.6;
   }
-
   details > summary { list-style: none; cursor: pointer; }
   details > summary::-webkit-details-marker { display: none; }
   details[open] .chevron { transform: rotate(90deg); }
   .chevron { transition: transform 0.2s; display: inline-block; }
-
   .shape-svg { display: inline-block; vertical-align: middle; }
+  select.bg-cream {
+    background: var(--cream); border: 1.5px solid var(--ink);
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 6px 10px; font-weight: 700;
+  }
 </style>
 </head>
 <body class="min-h-screen">
-
 <div class="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
 
-  <!-- HEADER -->
   <header class="mb-6 border-b-2 border-ink pb-4">
     <div class="flex items-start justify-between gap-4">
       <div>
-        <div class="rule-label mb-1">Form 01 · Practice Edition</div>
-        <h1 class="font-display text-4xl sm:text-5xl font-black leading-none tracking-tight">
-          C·C·A·T
-        </h1>
+        <div class="rule-label mb-1">Form 02 · Randomized Edition</div>
+        <h1 class="font-display text-4xl sm:text-5xl font-black leading-none tracking-tight">C·C·A·T</h1>
         <p class="italic text-sm mt-1 opacity-80">Criteria Cognitive Aptitude Test</p>
       </div>
       <div class="stamp shrink-0">Timed · Scored</div>
     </div>
   </header>
 
-  <!-- START SCREEN -->
   <section id="start-screen" class="fade-in">
     <div class="paper-card p-6 sm:p-8 mb-6">
       <div class="rule-label mb-3">§ Briefing</div>
       <h2 class="font-display text-2xl font-bold mb-3">Before you begin</h2>
       <p class="mb-4 leading-relaxed">
-        This is a <strong>13-question practice set</strong> covering verbal reasoning, math &amp; logic, and pattern recognition — the three pillars of the real CCAT.
+        Each test pulls a <strong>fresh random set</strong> from a bank of <span id="bank-size" class="font-mono font-bold">—</span> questions. Choices are also shuffled, so the position of the correct answer changes every time.
       </p>
+      <div class="grid sm:grid-cols-2 gap-4 mb-5">
+        <label class="block">
+          <div class="rule-label mb-1">Question Count</div>
+          <select id="opt-count" class="bg-cream w-full">
+            <option value="10">10 questions</option>
+            <option value="15" selected>15 questions</option>
+            <option value="20">20 questions</option>
+            <option value="30">30 questions</option>
+          </select>
+        </label>
+        <label class="block">
+          <div class="rule-label mb-1">Time Limit</div>
+          <select id="opt-time" class="bg-cream w-full">
+            <option value="180">3 minutes</option>
+            <option value="300" selected>5 minutes</option>
+            <option value="600">10 minutes</option>
+            <option value="0">No timer</option>
+          </select>
+        </label>
+      </div>
       <ul class="space-y-2 mb-5 text-sm">
-        <li class="flex gap-3"><span class="font-mono font-bold text-burgundy">01</span><span>You'll have <strong>5 minutes</strong> total. The real CCAT gives ~18 seconds per question.</span></li>
-        <li class="flex gap-3"><span class="font-mono font-bold text-burgundy">02</span><span>After each answer, a <strong>step-by-step explanation</strong> appears.</span></li>
-        <li class="flex gap-3"><span class="font-mono font-bold text-burgundy">03</span><span>You cannot change an answer once submitted.</span></li>
-        <li class="flex gap-3"><span class="font-mono font-bold text-burgundy">04</span><span>Unanswered = wrong. <strong>Always guess.</strong></span></li>
+        <li class="flex gap-3"><span class="font-mono font-bold text-burgundy">01</span><span>Step-by-step explanation appears <strong>after each answer</strong>.</span></li>
+        <li class="flex gap-3"><span class="font-mono font-bold text-burgundy">02</span><span>You cannot change an answer once submitted.</span></li>
+        <li class="flex gap-3"><span class="font-mono font-bold text-burgundy">03</span><span>On the real CCAT: unanswered = wrong. <strong>Always guess.</strong></span></li>
       </ul>
       <button id="start-btn" class="w-full sm:w-auto bg-ink text-cream px-8 py-3 font-mono text-sm font-bold tracking-widest uppercase hover:bg-burgundy transition">
         Begin Test →
       </button>
     </div>
 
-    <!-- TIPS -->
     <div class="paper-card p-6 sm:p-8">
       <div class="rule-label mb-3">§ Strategy Notes</div>
       <h2 class="font-display text-2xl font-bold mb-4">Tips to carry with you</h2>
       <div class="space-y-4 text-sm leading-relaxed">
-        <div>
-          <div class="font-mono text-xs font-bold text-burgundy tracking-widest mb-1">PACING</div>
-          <p>Don't sink more than 25 seconds into one question. Flag it mentally, guess, move on. You score more by reaching question 50 than by perfecting question 12.</p>
-        </div>
-        <div>
-          <div class="font-mono text-xs font-bold text-burgundy tracking-widest mb-1">ELIMINATE FIRST</div>
-          <p>Cross out 1–2 obvious wrong answers before computing. Guessing becomes 33–50%, not 20%.</p>
-        </div>
-        <div>
-          <div class="font-mono text-xs font-bold text-burgundy tracking-widest mb-1">NUMBER SERIES</div>
-          <p>Check differences first. Then ratios. Then alternating patterns (odd/even positions).</p>
-        </div>
-        <div>
-          <div class="font-mono text-xs font-bold text-burgundy tracking-widest mb-1">ANALOGIES</div>
-          <p>Build a sentence: "X <em>verbs</em> Y." Apply the same verb to the other pair.</p>
-        </div>
-        <div>
-          <div class="font-mono text-xs font-bold text-burgundy tracking-widest mb-1">TRAP WORDS</div>
-          <p>"At least," "exactly," "not," "except" — circle them in your head. CCAT loves inverted questions.</p>
-        </div>
-        <div>
-          <div class="font-mono text-xs font-bold text-burgundy tracking-widest mb-1">FINAL 30 SECONDS</div>
-          <p>If time is almost up, fill remaining blanks with a single letter. Statistically free points.</p>
-        </div>
+        <div><div class="font-mono text-xs font-bold text-burgundy tracking-widest mb-1">PACING</div>
+        <p>Don't sink more than 25 seconds into one question. Flag it mentally, guess, move on.</p></div>
+        <div><div class="font-mono text-xs font-bold text-burgundy tracking-widest mb-1">ELIMINATE FIRST</div>
+        <p>Cross out 1–2 obvious wrong answers before computing. Guessing becomes 33–50%, not 20%.</p></div>
+        <div><div class="font-mono text-xs font-bold text-burgundy tracking-widest mb-1">NUMBER SERIES</div>
+        <p>Check differences first. Then ratios. Then alternating patterns.</p></div>
+        <div><div class="font-mono text-xs font-bold text-burgundy tracking-widest mb-1">ANALOGIES</div>
+        <p>Build a sentence: "X <em>verbs</em> Y." Apply the same verb to the other pair.</p></div>
+        <div><div class="font-mono text-xs font-bold text-burgundy tracking-widest mb-1">TRAP WORDS</div>
+        <p>"At least," "exactly," "not," "except" — circle them mentally. CCAT loves inversions.</p></div>
+        <div><div class="font-mono text-xs font-bold text-burgundy tracking-widest mb-1">FINAL 30 SECONDS</div>
+        <p>Fill remaining blanks with a single letter. Statistically free points.</p></div>
       </div>
     </div>
   </section>
 
-  <!-- QUIZ SCREEN -->
   <section id="quiz-screen" class="hidden fade-in">
-    <!-- Top stats bar -->
     <div class="flex items-center justify-between mb-4 font-mono text-sm">
       <div>
         <div class="rule-label">Question</div>
-        <div class="text-2xl font-bold"><span id="q-num">1</span> <span class="opacity-40">/ <span id="q-total">13</span></span></div>
+        <div class="text-2xl font-bold"><span id="q-num">1</span> <span class="opacity-40">/ <span id="q-total">15</span></span></div>
       </div>
       <div class="text-center">
         <div class="rule-label">Score</div>
@@ -224,7 +158,6 @@
       <div id="progress" class="progress-fill" style="width:0%"></div>
     </div>
 
-    <!-- Question Card -->
     <div id="question-card" class="paper-card p-6 sm:p-8 mb-6">
       <div class="flex items-center justify-between mb-4">
         <div class="rule-label" id="category-label">Verbal · Analogy</div>
@@ -234,7 +167,6 @@
       <div id="question-visual" class="my-4"></div>
       <div id="choices" class="space-y-2 mt-5"></div>
 
-      <!-- Explanation (revealed after answer) -->
       <div id="explanation" class="hidden mt-6 pt-5 border-t-2 border-dashed border-ink">
         <div class="rule-label mb-2">§ Step-by-step</div>
         <div id="explanation-body" class="text-sm leading-relaxed space-y-2"></div>
@@ -244,7 +176,6 @@
       </div>
     </div>
 
-    <!-- Quick-help toggle -->
     <details class="paper-card p-5 mb-6">
       <summary class="flex items-center justify-between">
         <span class="rule-label">§ Need a hint for this type?</span>
@@ -254,26 +185,24 @@
     </details>
   </section>
 
-  <!-- RESULTS SCREEN -->
   <section id="results-screen" class="hidden fade-in">
     <div class="paper-card p-6 sm:p-10 text-center mb-6">
       <div class="rule-label mb-2">§ Final Report</div>
       <h2 class="font-display text-5xl sm:text-6xl font-black mb-2">
-        <span id="final-score">0</span><span class="opacity-30">/<span id="final-total">13</span></span>
+        <span id="final-score">0</span><span class="opacity-30">/<span id="final-total">15</span></span>
       </h2>
       <p id="score-percent" class="font-mono text-lg mb-1">0%</p>
       <p id="score-verdict" class="font-display italic text-xl mb-6"></p>
       <div class="text-sm opacity-70 mb-6">Time used: <span id="time-used" class="font-mono font-bold">0:00</span></div>
       <div class="flex gap-3 flex-wrap justify-center">
         <button id="retry-btn" class="bg-ink text-cream px-6 py-3 font-mono text-xs font-bold tracking-widest uppercase hover:bg-burgundy transition">
-          Retake Test
+          New Random Test
         </button>
         <button id="review-btn" class="bg-cream border-2 border-ink px-6 py-3 font-mono text-xs font-bold tracking-widest uppercase hover:bg-ink hover:text-cream transition">
           Review Answers
         </button>
       </div>
     </div>
-
     <div id="review-panel" class="hidden space-y-4"></div>
   </section>
 
@@ -283,189 +212,234 @@
 </div>
 
 <script>
-// ---------- QUESTION BANK ----------
-const questions = [
-  {
-    category: "Verbal · Analogy",
-    difficulty: "Easy",
-    q: "CHEF is to RESTAURANT as TEACHER is to:",
-    choices: ["Student", "Chalkboard", "School", "Lesson", "Principal"],
-    answer: 2,
-    hint: "Turn the pair into a sentence using a verb. 'A chef works in a restaurant.'",
-    steps: [
-      "Build the relationship: 'A chef works in a restaurant.'",
-      "Apply the same verb: 'A teacher works in a ___.' → School.",
-      "Trap: 'Student' is related to teacher but isn't a workplace."
-    ]
-  },
-  {
-    category: "Verbal · Vocabulary",
-    difficulty: "Easy",
-    q: "Which word is most OPPOSITE to DILIGENT?",
-    choices: ["Careful", "Lazy", "Honest", "Quick", "Clever"],
-    answer: 1,
-    hint: "Define the word first. Diligent = hardworking, persistent.",
-    steps: [
-      "Define diligent: hardworking, careful, persistent.",
-      "Look for the antonym — not a synonym.",
-      "'Careful' is a synonym (trap). 'Lazy' is the direct opposite of hardworking."
-    ]
-  },
-  {
-    category: "Verbal · Logic",
-    difficulty: "Medium",
-    q: "All roses are flowers. Some flowers fade quickly. Therefore:",
-    choices: [
-      "All roses fade quickly",
-      "Some roses fade quickly",
-      "No roses fade quickly",
-      "Some roses may fade quickly",
-      "Flowers are roses"
-    ],
-    answer: 3,
-    hint: "On syllogisms, the safest 'may/could' answer is often correct when the premises don't guarantee anything.",
-    steps: [
-      "Roses are a subset of flowers.",
-      "'Some flowers' fade — we don't know if those 'some' include roses.",
-      "We can't guarantee (a) or (b), and we can't rule it out (c).",
-      "Only 'may fade' is logically safe."
-    ]
-  },
-  {
-    category: "Math · Percentage",
-    difficulty: "Medium",
-    q: "A shirt costs $40 after a 20% discount. What was the original price?",
-    choices: ["$48", "$50", "$52", "$60", "$45"],
-    answer: 1,
-    hint: "$40 is 80% of the original — not the full price minus 20% of $40.",
-    steps: [
-      "$40 represents 80% of the original price (100% − 20%).",
-      "Original = 40 ÷ 0.80 = $50.",
-      "Trap: 40 × 1.20 = $48 is wrong. Reversing a discount ≠ adding the same percentage."
-    ]
-  },
-  {
-    category: "Math · Number Series",
-    difficulty: "Medium",
-    q: "What comes next?  2, 6, 12, 20, 30, __",
-    choices: ["36", "40", "42", "44", "46"],
-    answer: 2,
-    hint: "Check the differences between consecutive terms.",
-    steps: [
-      "Differences: 6−2=4, 12−6=6, 20−12=8, 30−20=10.",
-      "Differences increase by 2 each step.",
-      "Next difference = 12. So 30 + 12 = 42."
-    ]
-  },
-  {
-    category: "Math · Rate",
-    difficulty: "Medium",
-    q: "If 3 workers paint 5 walls in 2 hours, how many walls can 6 workers paint in 4 hours at the same rate?",
-    choices: ["10", "15", "20", "25", "30"],
-    answer: 2,
-    hint: "Scale one variable at a time — workers, then time.",
-    steps: [
-      "Double the workers (3→6): output doubles. 5 walls → 10 walls in 2 hours.",
-      "Double the time (2h→4h): output doubles again. 10 walls → 20 walls.",
-      "Answer: 20 walls."
-    ]
-  },
-  {
-    category: "Logic · Deduction",
-    difficulty: "Easy",
-    q: "Anna is taller than Ben. Ben is taller than Carlos. Dana is shorter than Carlos. Who is tallest?",
-    choices: ["Anna", "Ben", "Carlos", "Dana", "Cannot be determined"],
-    answer: 0,
-    hint: "Write the chain: who > who > who.",
-    steps: [
-      "Chain the inequalities: Anna > Ben > Carlos > Dana.",
-      "Anna sits at the top.",
-      "Tip: always scribble these chains — don't hold them in your head."
-    ]
-  },
-  {
-    category: "Math · Profit",
-    difficulty: "Hard",
-    q: "A store buys a product for $80 and sells it for $100. What is the profit margin as a % of sale price?",
-    choices: ["15%", "20%", "25%", "30%", "33%"],
-    answer: 1,
-    hint: "Margin uses sale price as denominator. Markup uses cost.",
-    steps: [
-      "Profit = $100 − $80 = $20.",
-      "Margin on sale price = 20 ÷ 100 = 20%.",
-      "Trap: markup on cost = 20/80 = 25%. Read the question carefully — 'margin' vs 'markup'."
-    ]
-  },
-  {
-    category: "Spatial · Odd One Out",
-    difficulty: "Easy",
-    q: "Which shape is the odd one out?",
-    visual: "oddOneOut",
-    choices: ["Shape A", "Shape B", "Shape C", "Shape D", "Shape E"],
-    answer: 3,
-    hint: "Check attributes in order: shape → size → rotation → orientation → color.",
-    steps: [
-      "All shapes are triangles of the same size.",
-      "A, B, C, E point up. D points down.",
-      "Odd one out: Shape D (different orientation)."
-    ]
-  },
-  {
-    category: "Spatial · Sequence",
-    difficulty: "Medium",
-    q: "A square rotates 45° clockwise per step. Shown at 0°, 45°, 90°, 135°. What's next?",
-    visual: "rotation",
-    choices: ["90°", "135°", "180°", "225°", "270°"],
-    answer: 2,
-    hint: "Apply the transformation rule once more to the last frame.",
-    steps: [
-      "Rule: +45° clockwise each step.",
-      "Last shown: 135°.",
-      "Next: 135° + 45° = 180°."
-    ]
-  },
-  {
-    category: "Logic · Anagram",
-    difficulty: "Medium",
-    q: "If you rearrange the letters 'CIFAIPC', you get the name of a(n):",
-    choices: ["City", "Ocean", "Country", "Animal", "River"],
-    answer: 1,
-    hint: "7 letters. Common word shape. Think of major proper nouns.",
-    steps: [
-      "Count letters: 7.",
-      "Rearrange looking for familiar word patterns.",
-      "PACIFIC — the Pacific Ocean."
-    ]
-  },
-  {
-    category: "Math · Probability",
-    difficulty: "Easy",
-    q: "A bag has 3 red and 2 blue marbles. You draw one without looking. P(red)?",
-    choices: ["1/5", "2/5", "3/5", "1/2", "2/3"],
-    answer: 2,
-    hint: "Favorable outcomes ÷ total outcomes.",
-    steps: [
-      "Favorable (red) = 3.",
-      "Total = 3 + 2 = 5.",
-      "P(red) = 3/5."
-    ]
-  },
-  {
-    category: "Math · Number Series",
-    difficulty: "Hard",
-    q: "What comes next?  1, 4, 9, 16, 25, __",
-    choices: ["30", "32", "34", "36", "49"],
-    answer: 3,
-    hint: "Not arithmetic differences — look at each term itself.",
-    steps: [
-      "Terms: 1², 2², 3², 4², 5² = 1, 4, 9, 16, 25.",
-      "These are perfect squares.",
-      "Next: 6² = 36."
-    ]
-  }
+const QUESTION_BANK = [
+  { category:"Verbal · Analogy", difficulty:"Easy",
+    q:"CHEF is to RESTAURANT as TEACHER is to:",
+    choices:["Student","Chalkboard","School","Lesson","Principal"], answer:2,
+    hint:"Build a sentence with a verb. 'A chef works in a restaurant.'",
+    steps:["Relationship: 'A chef works in a restaurant.'","Apply same verb: 'A teacher works in a ___.' → School.","Trap: 'Student' is related but isn't a workplace."] },
+  { category:"Verbal · Analogy", difficulty:"Easy",
+    q:"FEATHER is to BIRD as SCALE is to:",
+    choices:["Weight","Fish","Music","Map","Rock"], answer:1,
+    hint:"What animal is covered in scales?",
+    steps:["A feather covers a bird.","A scale covers a fish.","'Weight' and 'music' use the homonym — trap."] },
+  { category:"Verbal · Analogy", difficulty:"Medium",
+    q:"PAINTING is to GALLERY as ARTIFACT is to:",
+    choices:["History","Museum","Display","Curator","Sculpture"], answer:1,
+    hint:"Where is each item displayed?",
+    steps:["A painting is displayed in a gallery.","An artifact is displayed in a museum.","'Curator' is a person, 'history' is abstract."] },
+  { category:"Verbal · Analogy", difficulty:"Medium",
+    q:"DROUGHT is to RAIN as FAMINE is to:",
+    choices:["Hunger","Food","Crops","War","Suffering"], answer:1,
+    hint:"What's the missing essential in each case?",
+    steps:["Drought = lack of rain.","Famine = lack of food.","'Hunger' is the result, not the missing thing."] },
+  { category:"Verbal · Analogy", difficulty:"Hard",
+    q:"INSOMNIA is to SLEEP as AMNESIA is to:",
+    choices:["Dream","Memory","Forget","Doctor","Disease"], answer:1,
+    hint:"Each is the inability to do/have what?",
+    steps:["Insomnia = inability to sleep.","Amnesia = inability to retain memory.","'Forget' is the symptom, not the missing thing."] },
+  { category:"Verbal · Vocabulary", difficulty:"Easy",
+    q:"Which word is most OPPOSITE to DILIGENT?",
+    choices:["Careful","Lazy","Honest","Quick","Clever"], answer:1,
+    hint:"Diligent = hardworking. Look for the antonym, not a synonym.",
+    steps:["Define: hardworking, persistent.","'Careful' is a synonym (trap).","'Lazy' is the direct opposite."] },
+  { category:"Verbal · Vocabulary", difficulty:"Medium",
+    q:"Which word means most nearly the same as ABUNDANT?",
+    choices:["Scarce","Plentiful","Hidden","Costly","Required"], answer:1,
+    hint:"Think 'a lot of something.'",
+    steps:["Abundant = existing in large quantities.","Plentiful is a direct synonym.","'Scarce' is the antonym — trap."] },
+  { category:"Verbal · Vocabulary", difficulty:"Medium",
+    q:"Choose the word most OPPOSITE to CANDID:",
+    choices:["Honest","Open","Deceptive","Bright","Friendly"], answer:2,
+    hint:"Candid means open and frank.",
+    steps:["Candid = frank, truthful, open.","'Honest' and 'open' are synonyms — traps.","'Deceptive' is the opposite."] },
+  { category:"Verbal · Vocabulary", difficulty:"Hard",
+    q:"BENEVOLENT most nearly means:",
+    choices:["Wealthy","Cruel","Kind","Foreign","Quiet"], answer:2,
+    hint:"'Bene-' is a Latin root meaning 'good.'",
+    steps:["Root 'bene' = good or well.","Benevolent = well-wishing, kind.","Malevolent is the opposite."] },
+  { category:"Verbal · Vocabulary", difficulty:"Hard",
+    q:"Which word is most OPPOSITE to FRUGAL?",
+    choices:["Thrifty","Wasteful","Cheap","Hungry","Poor"], answer:1,
+    hint:"Frugal = sparing with money/resources.",
+    steps:["Frugal = careful and economical.","'Thrifty' and 'cheap' are synonyms — traps.","'Wasteful' is the direct opposite."] },
+  { category:"Verbal · Logic", difficulty:"Medium",
+    q:"All roses are flowers. Some flowers fade quickly. Therefore:",
+    choices:["All roses fade quickly","Some roses fade quickly","No roses fade quickly","Some roses may fade quickly","Flowers are roses"], answer:3,
+    hint:"On syllogisms with 'some,' the safe 'may/could' answer is often correct.",
+    steps:["Roses ⊂ flowers.","'Some flowers' fade — those some may or may not include roses.","Only 'may fade' is logically safe."] },
+  { category:"Verbal · Logic", difficulty:"Medium",
+    q:"All engineers can code. Maria can code. Therefore:",
+    choices:["Maria is an engineer","Maria is not an engineer","Maria may or may not be an engineer","All coders are engineers","None of the above"], answer:2,
+    hint:"Knowing the result doesn't tell you the cause.",
+    steps:["Engineers code, but other people can also code.","Coding ability doesn't prove engineering.","Therefore: she may or may not be."] },
+  { category:"Verbal · Logic", difficulty:"Hard",
+    q:"No mammals lay eggs (except platypus). Whales are mammals. Whales:",
+    choices:["Lay eggs","Are platypuses","Don't lay eggs","Might lay eggs","Are reptiles"], answer:2,
+    hint:"Whales aren't the exception — apply the rule.",
+    steps:["The rule excludes only platypuses.","Whales are mammals but not platypuses.","Therefore whales don't lay eggs."] },
+  { category:"Verbal · Logic", difficulty:"Hard",
+    q:"If it rains, the picnic is canceled. The picnic was not canceled. Therefore:",
+    choices:["It rained","It did not rain","It might have rained","The picnic was outside","Cannot determine"], answer:1,
+    hint:"Contrapositive: if A→B, then not-B → not-A.",
+    steps:["Rule: rain → cancellation.","Contrapositive: no cancellation → no rain.","Therefore it did not rain."] },
+  { category:"Math · Percentage", difficulty:"Medium",
+    q:"A shirt costs $40 after a 20% discount. What was the original price?",
+    choices:["$48","$50","$52","$60","$45"], answer:1,
+    hint:"$40 is 80% of the original.",
+    steps:["$40 = 80% of original (100% − 20%).","Original = 40 ÷ 0.80 = $50.","Trap: 40 × 1.20 = $48 ≠ reversing the discount."] },
+  { category:"Math · Percentage", difficulty:"Easy",
+    q:"What is 15% of 80?",
+    choices:["10","12","15","18","20"], answer:1,
+    hint:"10% of 80 is 8. Add half again.",
+    steps:["10% of 80 = 8.","5% of 80 = 4.","15% = 8 + 4 = 12."] },
+  { category:"Math · Percentage", difficulty:"Hard",
+    q:"A price rises by 25%, then falls by 20%. Net change?",
+    choices:["+5%","−5%","0%","+10%","−10%"], answer:2,
+    hint:"Try with a base price like $100.",
+    steps:["Start: $100.","After +25%: $125.","After −20% of $125: $125 − $25 = $100. Net = 0%."] },
+  { category:"Math · Profit", difficulty:"Hard",
+    q:"A store buys at $80 and sells at $100. Profit margin (% of sale price)?",
+    choices:["15%","20%","25%","30%","33%"], answer:1,
+    hint:"Margin uses sale price as denominator. Markup uses cost.",
+    steps:["Profit = $100 − $80 = $20.","Margin = 20 ÷ 100 = 20%.","Trap: markup on cost = 20/80 = 25%."] },
+  { category:"Math · Number Series", difficulty:"Medium",
+    q:"What comes next?  2, 6, 12, 20, 30, __",
+    choices:["36","40","42","44","46"], answer:2,
+    hint:"Look at the differences between terms.",
+    steps:["Differences: 4, 6, 8, 10.","Each difference grows by 2.","Next diff = 12. So 30 + 12 = 42."] },
+  { category:"Math · Number Series", difficulty:"Hard",
+    q:"What comes next?  1, 4, 9, 16, 25, __",
+    choices:["30","32","34","36","49"], answer:3,
+    hint:"Each term is something raised to a power.",
+    steps:["Terms = 1², 2², 3², 4², 5².","These are perfect squares.","Next: 6² = 36."] },
+  { category:"Math · Number Series", difficulty:"Medium",
+    q:"What comes next?  3, 6, 12, 24, 48, __",
+    choices:["72","84","96","108","120"], answer:2,
+    hint:"Each term times what gives the next?",
+    steps:["Each term is doubled.","48 × 2 = 96.","Trap: '+24' would give 72 but doesn't match earlier pattern."] },
+  { category:"Math · Number Series", difficulty:"Hard",
+    q:"What comes next?  2, 3, 5, 7, 11, __",
+    choices:["12","13","14","15","17"], answer:1,
+    hint:"Not arithmetic. Not geometric. What's special about each?",
+    steps:["These are prime numbers in order.","2, 3, 5, 7, 11, …","Next prime = 13."] },
+  { category:"Math · Number Series", difficulty:"Hard",
+    q:"What comes next?  1, 1, 2, 3, 5, 8, __",
+    choices:["10","11","12","13","16"], answer:3,
+    hint:"Each term relates to the two before it.",
+    steps:["Fibonacci: each = sum of previous two.","5 + 8 = 13."] },
+  { category:"Math · Rate", difficulty:"Medium",
+    q:"3 workers paint 5 walls in 2 hours. How many walls do 6 workers paint in 4 hours?",
+    choices:["10","15","20","25","30"], answer:2,
+    hint:"Scale one variable at a time.",
+    steps:["Double workers (3→6): 5 → 10 walls in 2h.","Double time (2→4h): 10 → 20.","Answer: 20 walls."] },
+  { category:"Math · Rate", difficulty:"Hard",
+    q:"A train travels 240 miles in 4 hours. How long to travel 420 miles at the same speed?",
+    choices:["5 hr","6 hr","7 hr","8 hr","9 hr"], answer:2,
+    hint:"Find the speed first.",
+    steps:["Speed = 240 ÷ 4 = 60 mph.","Time = 420 ÷ 60 = 7 hours."] },
+  { category:"Math · Probability", difficulty:"Easy",
+    q:"A bag has 3 red and 2 blue marbles. P(red)?",
+    choices:["1/5","2/5","3/5","1/2","2/3"], answer:2,
+    hint:"Favorable ÷ total.",
+    steps:["Favorable = 3 red.","Total = 5.","P = 3/5."] },
+  { category:"Math · Probability", difficulty:"Hard",
+    q:"Two coins are flipped. P(both heads)?",
+    choices:["1/2","1/3","1/4","2/3","3/4"], answer:2,
+    hint:"Multiply independent probabilities.",
+    steps:["P(head) coin 1 = 1/2.","P(head) coin 2 = 1/2.","P(both) = 1/2 × 1/2 = 1/4."] },
+  { category:"Math · Algebra", difficulty:"Medium",
+    q:"If 3x + 7 = 22, what is x?",
+    choices:["3","4","5","6","7"], answer:2,
+    hint:"Isolate x: subtract, then divide.",
+    steps:["3x + 7 = 22.","3x = 15.","x = 5."] },
+  { category:"Math · Algebra", difficulty:"Hard",
+    q:"The sum of two consecutive integers is 47. What is the larger one?",
+    choices:["22","23","24","25","26"], answer:2,
+    hint:"Let n and n+1 be the integers.",
+    steps:["n + (n+1) = 47 → 2n + 1 = 47.","2n = 46 → n = 23.","Larger = n+1 = 24."] },
+  { category:"Math · Geometry", difficulty:"Medium",
+    q:"A rectangle has length 12 and width 5. What is the area?",
+    choices:["17","34","48","60","120"], answer:3,
+    hint:"Area = length × width.",
+    steps:["A = L × W = 12 × 5 = 60.","Trap: 17 is half-perimeter, 34 is full perimeter."] },
+  { category:"Math · Average", difficulty:"Medium",
+    q:"The average of 4 numbers is 15. Three are 10, 14, and 18. What is the fourth?",
+    choices:["16","17","18","20","22"], answer:2,
+    hint:"Total = average × count, then subtract.",
+    steps:["Total = 15 × 4 = 60.","Sum of three known = 42.","Fourth = 60 − 42 = 18."] },
+  { category:"Logic · Deduction", difficulty:"Easy",
+    q:"Anna > Ben in height. Ben > Carlos. Dana < Carlos. Who is tallest?",
+    choices:["Anna","Ben","Carlos","Dana","Cannot be determined"], answer:0,
+    hint:"Chain the inequalities.",
+    steps:["Anna > Ben > Carlos > Dana.","Anna sits at the top."] },
+  { category:"Logic · Deduction", difficulty:"Medium",
+    q:"In a row of 5 houses, the red one is middle. Blue is left of red. Green is rightmost. Yellow is leftmost. Where is white?",
+    choices:["Position 1","Position 2","Position 3","Position 4","Position 5"], answer:3,
+    hint:"Sketch the row and place known houses first.",
+    steps:["Yellow=1, Green=5, Red=3.","Blue is left of red → Blue=2.","Only position 4 remains for white."] },
+  { category:"Logic · Deduction", difficulty:"Hard",
+    q:"If today is Wednesday, what day will it be 100 days from now?",
+    choices:["Monday","Tuesday","Wednesday","Friday","Saturday"], answer:3,
+    hint:"100 ÷ 7 leaves a remainder. Add to Wednesday.",
+    steps:["100 ÷ 7 = 14 weeks remainder 2.","Wed + 2 days = Friday."] },
+  { category:"Logic · Anagram", difficulty:"Medium",
+    q:"Rearrange 'CIFAIPC' to get the name of a(n):",
+    choices:["City","Ocean","Country","Animal","River"], answer:1,
+    hint:"7 letters. Think of major proper nouns.",
+    steps:["7 letters: C,I,F,A,I,P,C.","Rearrange → PACIFIC.","The Pacific Ocean."] },
+  { category:"Logic · Anagram", difficulty:"Hard",
+    q:"Rearrange 'NLDOON' to get the name of a(n):",
+    choices:["River","Animal","City","Country","Plant"], answer:2,
+    hint:"6 letters. A famous capital.",
+    steps:["Letters: N,L,D,O,O,N.","Rearrange → LONDON.","London is a city."] },
+  { category:"Logic · Pattern", difficulty:"Medium",
+    q:"In a sequence: A, C, E, G, __ — what's next?",
+    choices:["H","I","J","K","L"], answer:1,
+    hint:"Skip one letter each time.",
+    steps:["A → C: skip B.","C → E: skip D.","After G, skip H → I."] },
+  { category:"Logic · Pattern", difficulty:"Hard",
+    q:"What comes next?  2, 4, 8, 16, 32, __",
+    choices:["48","56","60","64","72"], answer:3,
+    hint:"Each term doubles.",
+    steps:["Each term = previous × 2.","32 × 2 = 64."] },
+  { category:"Spatial · Odd One Out", difficulty:"Easy",
+    q:"Which shape is the odd one out?", visual:"oddOneOut",
+    choices:["Shape A","Shape B","Shape C","Shape D","Shape E"], answer:3,
+    hint:"Check shape → size → rotation → orientation → color.",
+    steps:["All five are same-size triangles.","A, B, C, E point up. D points down.","D is the odd one out."] },
+  { category:"Spatial · Sequence", difficulty:"Medium",
+    q:"A square rotates 45° clockwise per step. Shown: 0°, 45°, 90°, 135°. Next?", visual:"rotation",
+    choices:["90°","135°","180°","225°","270°"], answer:2,
+    hint:"Apply the rotation rule once more.",
+    steps:["Rule: +45° clockwise per step.","Last shown: 135°.","Next: 135° + 45° = 180°."] },
+  { category:"Spatial · Count", difficulty:"Easy",
+    q:"How many triangles do you see in this figure?", visual:"triCount",
+    choices:["3","4","5","6","8"], answer:2,
+    hint:"Count small triangles, then compound ones.",
+    steps:["4 small triangles inside.","1 large outer triangle.","Total = 5."] },
+  { category:"Spatial · Mirror", difficulty:"Medium",
+    q:"If the letter 'b' is reflected vertically (left↔right), what does it look like?",
+    choices:["b","d","p","q","B"], answer:1,
+    hint:"Flipping left-right swaps the side the loop is on.",
+    steps:["Original 'b' has loop on the right.","Vertical mirror moves loop to the left.","Result: 'd'."] },
+  { category:"Spatial · Cube", difficulty:"Hard",
+    q:"A cube is painted on all 6 faces, then cut into 27 smaller cubes (3×3×3). How many small cubes have NO paint?",
+    choices:["0","1","6","8","12"], answer:1,
+    hint:"Only the very center is unpainted.",
+    steps:["3×3×3 = 27 cubes.","Only the surface gets painted.","The single center cube has no paint."] },
+  { category:"Spatial · Folding", difficulty:"Hard",
+    q:"A piece of paper is folded in half twice. When unfolded, how many sections?",
+    choices:["2","3","4","6","8"], answer:2,
+    hint:"Each fold doubles the sections.",
+    steps:["Start: 1 section.","First fold: 2.","Second fold: 4."] },
+  { category:"Spatial · Pattern Matrix", difficulty:"Medium",
+    q:"Row 1: 1, 2, 3 dots. Row 2: 2, 3, 4. Row 3: 3, 4, __",
+    choices:["3","4","5","6","7"], answer:2,
+    hint:"Check both row and column rules.",
+    steps:["Across each row: +1.","Down each column: +1.","Bottom-right = 4 + 1 = 5."] }
 ];
 
-// ---------- VISUALS ----------
 function renderVisual(type) {
   if (type === "oddOneOut") {
     const tri = (flipped, label) => `
@@ -476,7 +450,7 @@ function renderVisual(type) {
         <span class="font-mono text-xs opacity-60">${label}</span>
       </div>`;
     return `<div class="flex justify-around items-center py-4 bg-paper border border-ink">
-      ${tri(false, 'A')}${tri(false, 'B')}${tri(false, 'C')}${tri(true, 'D')}${tri(false, 'E')}
+      ${tri(false,'A')}${tri(false,'B')}${tri(false,'C')}${tri(true,'D')}${tri(false,'E')}
     </div>`;
   }
   if (type === "rotation") {
@@ -494,35 +468,74 @@ function renderVisual(type) {
       ${sq(0)}${sq(45)}${sq(90)}${sq(135)}
       <div class="flex flex-col items-center gap-1">
         <svg width="50" height="50" viewBox="0 0 50 50">
-          <text x="25" y="30" text-anchor="middle" font-family="JetBrains Mono" font-size="24" font-weight="800" fill="#7a1f1f">?</text>
+          <text x="25" y="32" text-anchor="middle" font-family="JetBrains Mono" font-size="24" font-weight="800" fill="#7a1f1f">?</text>
         </svg>
         <span class="font-mono text-xs opacity-60">next</span>
       </div>
     </div>`;
   }
+  if (type === "triCount") {
+    return `<div class="flex justify-center py-4 bg-paper border border-ink">
+      <svg width="120" height="110" viewBox="0 0 120 110">
+        <polygon points="60,10 10,100 110,100" fill="none" stroke="#1a1613" stroke-width="2"/>
+        <line x1="35" y1="55" x2="85" y2="55" stroke="#1a1613" stroke-width="2"/>
+        <line x1="60" y1="10" x2="60" y2="100" stroke="#1a1613" stroke-width="2"/>
+      </svg>
+    </div>`;
+  }
   return "";
 }
 
-// ---------- STATE ----------
-let current = 0;
-let score = 0;
-let answers = []; // {selected, correct}
-let timeLeft = 300; // 5 min
-let timerId = null;
-let answered = false;
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function shuffleQuestion(q) {
+  const indexed = q.choices.map((c, i) => ({ text: c, original: i }));
+  const shuffled = shuffle(indexed);
+  const newChoices = shuffled.map(x => x.text);
+  const newAnswer = shuffled.findIndex(x => x.original === q.answer);
+  return { ...q, choices: newChoices, answer: newAnswer };
+}
+
+let activeQuestions = [];
+let current = 0, score = 0, answers = [];
+let timeLeft = 300, totalTime = 300, timerId = null;
+let answered = false, untimed = false;
 
 const $ = (id) => document.getElementById(id);
 
-// ---------- SCREENS ----------
+document.addEventListener('DOMContentLoaded', () => {
+  $('bank-size').textContent = QUESTION_BANK.length;
+});
+
 $('start-btn').addEventListener('click', startQuiz);
 $('retry-btn').addEventListener('click', () => location.reload());
 $('review-btn').addEventListener('click', toggleReview);
 
 function startQuiz() {
+  const count = parseInt($('opt-count').value, 10);
+  const time = parseInt($('opt-time').value, 10);
+  untimed = (time === 0);
+  totalTime = untimed ? 0 : time;
+  timeLeft = totalTime;
+
+  const picked = shuffle(QUESTION_BANK).slice(0, Math.min(count, QUESTION_BANK.length));
+  activeQuestions = picked.map(shuffleQuestion);
+  current = 0; score = 0; answers = [];
+
   $('start-screen').classList.add('hidden');
   $('quiz-screen').classList.remove('hidden');
-  $('q-total').textContent = questions.length;
-  startTimer();
+  $('q-total').textContent = activeQuestions.length;
+  $('score').textContent = '0';
+
+  if (untimed) $('timer').textContent = '∞';
+  else startTimer();
   renderQuestion();
 }
 
@@ -531,31 +544,31 @@ function startTimer() {
   timerId = setInterval(() => {
     timeLeft--;
     updateTimerDisplay();
-    if (timeLeft <= 0) {
-      clearInterval(timerId);
-      finishQuiz();
-    }
+    if (timeLeft <= 0) { clearInterval(timerId); finishQuiz(); }
   }, 1000);
 }
 
 function updateTimerDisplay() {
+  if (untimed) return;
   const m = Math.floor(timeLeft / 60);
   const s = timeLeft % 60;
   const el = $('timer');
   el.textContent = `${m}:${s.toString().padStart(2, '0')}`;
   if (timeLeft <= 30) el.classList.add('timer-pulse', 'text-burgundy');
+  else el.classList.remove('timer-pulse', 'text-burgundy');
 }
 
 function renderQuestion() {
   answered = false;
-  const q = questions[current];
+  const q = activeQuestions[current];
   $('q-num').textContent = current + 1;
-  $('progress').style.width = `${(current / questions.length) * 100}%`;
+  $('progress').style.width = `${(current / activeQuestions.length) * 100}%`;
   $('category-label').textContent = q.category;
   const stamp = $('difficulty-stamp');
   stamp.textContent = q.difficulty;
-  stamp.style.color = q.difficulty === 'Easy' ? 'var(--sage)' : q.difficulty === 'Hard' ? 'var(--burgundy)' : 'var(--amber)';
-  stamp.style.borderColor = stamp.style.color;
+  const color = q.difficulty === 'Easy' ? 'var(--sage)' : q.difficulty === 'Hard' ? 'var(--burgundy)' : 'var(--amber)';
+  stamp.style.color = color;
+  stamp.style.borderColor = color;
 
   $('question-text').textContent = q.q;
   $('question-visual').innerHTML = q.visual ? renderVisual(q.visual) : '';
@@ -567,7 +580,7 @@ function renderQuestion() {
     const btn = document.createElement('button');
     btn.className = 'choice-btn w-full text-left px-4 py-3 font-display text-base flex items-center gap-3';
     btn.innerHTML = `<span class="font-mono text-xs font-bold opacity-50 w-4">${String.fromCharCode(65+i)}</span><span>${c}</span>`;
-    btn.addEventListener('click', () => selectAnswer(i, btn));
+    btn.addEventListener('click', () => selectAnswer(i));
     choicesEl.appendChild(btn);
   });
 
@@ -576,16 +589,15 @@ function renderQuestion() {
   setTimeout(() => $('question-card').classList.remove('fade-in'), 400);
 }
 
-function selectAnswer(idx, btn) {
+function selectAnswer(idx) {
   if (answered) return;
   answered = true;
-  const q = questions[current];
+  const q = activeQuestions[current];
   const correct = idx === q.answer;
   answers.push({ selected: idx, correct });
   if (correct) score++;
   $('score').textContent = score;
 
-  // Mark all buttons
   const btns = $('choices').querySelectorAll('button');
   btns.forEach((b, i) => {
     b.disabled = true;
@@ -593,7 +605,6 @@ function selectAnswer(idx, btn) {
     else if (i === idx) b.classList.add('wrong');
   });
 
-  // Show explanation
   const expl = $('explanation-body');
   expl.innerHTML = q.steps.map((s, i) =>
     `<div class="flex gap-3"><span class="font-mono font-bold text-burgundy shrink-0">${(i+1).toString().padStart(2,'0')}</span><span>${s}</span></div>`
@@ -603,20 +614,17 @@ function selectAnswer(idx, btn) {
 
 $('next-btn').addEventListener('click', () => {
   current++;
-  if (current >= questions.length) {
-    finishQuiz();
-  } else {
-    renderQuestion();
-  }
+  if (current >= activeQuestions.length) finishQuiz();
+  else renderQuestion();
 });
 
 function finishQuiz() {
-  clearInterval(timerId);
+  if (timerId) clearInterval(timerId);
   $('quiz-screen').classList.add('hidden');
   $('results-screen').classList.remove('hidden');
   $('final-score').textContent = score;
-  $('final-total').textContent = questions.length;
-  const pct = Math.round((score / questions.length) * 100);
+  $('final-total').textContent = activeQuestions.length;
+  const pct = Math.round((score / activeQuestions.length) * 100);
   $('score-percent').textContent = `${pct}%`;
 
   let verdict = "";
@@ -626,17 +634,20 @@ function finishQuiz() {
   else verdict = "Keep practicing. Focus on the explanations.";
   $('score-verdict').textContent = verdict;
 
-  const used = 300 - timeLeft;
-  const m = Math.floor(used / 60), s = used % 60;
-  $('time-used').textContent = `${m}:${s.toString().padStart(2,'0')}`;
-
+  if (untimed) {
+    $('time-used').textContent = '—';
+  } else {
+    const used = totalTime - timeLeft;
+    const m = Math.floor(used / 60), s = used % 60;
+    $('time-used').textContent = `${m}:${s.toString().padStart(2,'0')}`;
+  }
   buildReview();
 }
 
 function buildReview() {
   const panel = $('review-panel');
   panel.innerHTML = answers.map((a, i) => {
-    const q = questions[i];
+    const q = activeQuestions[i];
     const userLetter = a.selected !== undefined ? String.fromCharCode(65 + a.selected) : '—';
     const correctLetter = String.fromCharCode(65 + q.answer);
     return `
