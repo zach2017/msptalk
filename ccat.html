@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CCAT — Cognitive Aptitude Practice</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;0,9..144,900;1,9..144,400&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1613;
+    --cream: #f2ead8;
+    --paper: #e8dec4;
+    --burgundy: #7a1f1f;
+    --amber: #d97706;
+    --sage: #4a5d3a;
+  }
+  body {
+    font-family: 'Fraunces', serif;
+    background: var(--cream);
+    color: var(--ink);
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(122,31,31,0.04) 0%, transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(217,119,6,0.05) 0%, transparent 40%);
+  }
+  .font-mono { font-family: 'JetBrains Mono', monospace; }
+  .font-display { font-family: 'Fraunces', serif; font-variation-settings: "opsz" 144; }
+  .ink { color: var(--ink); }
+  .bg-ink { background: var(--ink); }
+  .bg-paper { background: var(--paper); }
+  .bg-burgundy { background: var(--burgundy); }
+  .text-burgundy { color: var(--burgundy); }
+  .text-amber-ink { color: var(--amber); }
+  .text-sage { color: var(--sage); }
+  .border-ink { border-color: var(--ink); }
+  .border-burgundy { border-color: var(--burgundy); }
+
+  .paper-card {
+    background: var(--cream);
+    border: 2px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink);
+    position: relative;
+  }
+  .paper-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 31px, rgba(26,22,19,0.04) 31px, rgba(26,22,19,0.04) 32px);
+    pointer-events: none;
+  }
+  .choice-btn {
+    transition: all 0.15s ease;
+    border: 1.5px solid var(--ink);
+    background: var(--cream);
+  }
+  .choice-btn:hover:not(:disabled) {
+    background: var(--ink);
+    color: var(--cream);
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0 var(--burgundy);
+  }
+  .choice-btn.correct {
+    background: var(--sage);
+    color: var(--cream);
+    border-color: var(--sage);
+  }
+  .choice-btn.wrong {
+    background: var(--burgundy);
+    color: var(--cream);
+    border-color: var(--burgundy);
+  }
+  .choice-btn:disabled { cursor: not-allowed; }
+
+  .timer-pulse {
+    animation: pulse 1s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); color: var(--burgundy); }
+  }
+
+  .stamp {
+    display: inline-block;
+    border: 2px solid var(--burgundy);
+    color: var(--burgundy);
+    padding: 2px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    transform: rotate(-3deg);
+    text-transform: uppercase;
+  }
+
+  .progress-bar {
+    height: 6px;
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--ink);
+    transition: width 0.3s ease;
+  }
+
+  .fade-in {
+    animation: fadeIn 0.4s ease-out;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .rule-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink);
+    opacity: 0.6;
+  }
+
+  details > summary { list-style: none; cursor: pointer; }
+  details > summary::-webkit-details-marker { display: none; }
+  details[open] .chevron { transform: rotate(90deg); }
+  .chevron { transition: transform 0.2s; display: inline-block; }
+
+  .shape-svg { display: inline-block; vertical-align: middle; }
+</style>
+</head>
+<body class="min-h-screen">
+
+<div class="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+  <!-- HEADER -->
+  <header class="mb-6 border-b-2 border-ink pb-4">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <div class="rule-label mb-1">Form 01 · Practice Edition</div>
+        <h1 class="font-display text-4xl sm:text-5xl font-black leading-none tracking-tight">
+          C·C·A·T
+        </h1>
+        <p class="italic text-sm mt-1 opacity-80">Criteria Cognitive Aptitude Test</p>
+      </div>
+      <div class="stamp shrink-0">Timed · Scored</div>
+    </div>
+  </header>
+
+  <!-- START SCREEN -->
+  <section id="start-screen" class="fade-in">
+    <div class="paper-card p-6 sm:p-8 mb-6">
+      <div class="rule-label mb-3">§ Briefing</div>
+      <h2 class="font-display text-2xl font-bold mb-3">Before you begin</h2>
+      <p class="mb-4 leading-relaxed">
+        This is a <strong>13-question practice set</strong> covering verbal reasoning, math &amp; logic, and pattern recognition — the three pillars of the real CCAT.
+      </p>
+      <ul class="space-y-2 mb-5 text-sm">
+        <li class="flex gap-3"><span class="font-mono font-bold text-burgundy">01</span><span>You'll have <strong>5 minutes</strong> total. The real CCAT gives ~18 seconds per question.</span></li>
+        <li class="flex gap-3"><span class="font-mono font-bold text-burgundy">02</span><span>After each answer, a <strong>step-by-step explanation</strong> appears.</span></li>
+        <li class="flex gap-3"><span class="font-mono font-bold text-burgundy">03</span><span>You cannot change an answer once submitted.</span></li>
+        <li class="flex gap-3"><span class="font-mono font-bold text-burgundy">04</span><span>Unanswered = wrong. <strong>Always guess.</strong></span></li>
+      </ul>
+      <button id="start-btn" class="w-full sm:w-auto bg-ink text-cream px-8 py-3 font-mono text-sm font-bold tracking-widest uppercase hover:bg-burgundy transition">
+        Begin Test →
+      </button>
+    </div>
+
+    <!-- TIPS -->
+    <div class="paper-card p-6 sm:p-8">
+      <div class="rule-label mb-3">§ Strategy Notes</div>
+      <h2 class="font-display text-2xl font-bold mb-4">Tips to carry with you</h2>
+      <div class="space-y-4 text-sm leading-relaxed">
+        <div>
+          <div class="font-mono text-xs font-bold text-burgundy tracking-widest mb-1">PACING</div>
+          <p>Don't sink more than 25 seconds into one question. Flag it mentally, guess, move on. You score more by reaching question 50 than by perfecting question 12.</p>
+        </div>
+        <div>
+          <div class="font-mono text-xs font-bold text-burgundy tracking-widest mb-1">ELIMINATE FIRST</div>
+          <p>Cross out 1–2 obvious wrong answers before computing. Guessing becomes 33–50%, not 20%.</p>
+        </div>
+        <div>
+          <div class="font-mono text-xs font-bold text-burgundy tracking-widest mb-1">NUMBER SERIES</div>
+          <p>Check differences first. Then ratios. Then alternating patterns (odd/even positions).</p>
+        </div>
+        <div>
+          <div class="font-mono text-xs font-bold text-burgundy tracking-widest mb-1">ANALOGIES</div>
+          <p>Build a sentence: "X <em>verbs</em> Y." Apply the same verb to the other pair.</p>
+        </div>
+        <div>
+          <div class="font-mono text-xs font-bold text-burgundy tracking-widest mb-1">TRAP WORDS</div>
+          <p>"At least," "exactly," "not," "except" — circle them in your head. CCAT loves inverted questions.</p>
+        </div>
+        <div>
+          <div class="font-mono text-xs font-bold text-burgundy tracking-widest mb-1">FINAL 30 SECONDS</div>
+          <p>If time is almost up, fill remaining blanks with a single letter. Statistically free points.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIZ SCREEN -->
+  <section id="quiz-screen" class="hidden fade-in">
+    <!-- Top stats bar -->
+    <div class="flex items-center justify-between mb-4 font-mono text-sm">
+      <div>
+        <div class="rule-label">Question</div>
+        <div class="text-2xl font-bold"><span id="q-num">1</span> <span class="opacity-40">/ <span id="q-total">13</span></span></div>
+      </div>
+      <div class="text-center">
+        <div class="rule-label">Score</div>
+        <div class="text-2xl font-bold"><span id="score">0</span></div>
+      </div>
+      <div class="text-right">
+        <div class="rule-label">Time Left</div>
+        <div id="timer" class="text-2xl font-bold">5:00</div>
+      </div>
+    </div>
+
+    <div class="progress-bar mb-6">
+      <div id="progress" class="progress-fill" style="width:0%"></div>
+    </div>
+
+    <!-- Question Card -->
+    <div id="question-card" class="paper-card p-6 sm:p-8 mb-6">
+      <div class="flex items-center justify-between mb-4">
+        <div class="rule-label" id="category-label">Verbal · Analogy</div>
+        <div class="stamp" id="difficulty-stamp">Easy</div>
+      </div>
+      <div id="question-text" class="font-display text-xl sm:text-2xl font-medium leading-snug mb-2"></div>
+      <div id="question-visual" class="my-4"></div>
+      <div id="choices" class="space-y-2 mt-5"></div>
+
+      <!-- Explanation (revealed after answer) -->
+      <div id="explanation" class="hidden mt-6 pt-5 border-t-2 border-dashed border-ink">
+        <div class="rule-label mb-2">§ Step-by-step</div>
+        <div id="explanation-body" class="text-sm leading-relaxed space-y-2"></div>
+        <button id="next-btn" class="mt-5 w-full sm:w-auto bg-ink text-cream px-6 py-2.5 font-mono text-xs font-bold tracking-widest uppercase hover:bg-burgundy transition">
+          Next Question →
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick-help toggle -->
+    <details class="paper-card p-5 mb-6">
+      <summary class="flex items-center justify-between">
+        <span class="rule-label">§ Need a hint for this type?</span>
+        <span class="chevron font-mono font-bold">›</span>
+      </summary>
+      <div id="hint-body" class="mt-3 text-sm leading-relaxed italic opacity-80"></div>
+    </details>
+  </section>
+
+  <!-- RESULTS SCREEN -->
+  <section id="results-screen" class="hidden fade-in">
+    <div class="paper-card p-6 sm:p-10 text-center mb-6">
+      <div class="rule-label mb-2">§ Final Report</div>
+      <h2 class="font-display text-5xl sm:text-6xl font-black mb-2">
+        <span id="final-score">0</span><span class="opacity-30">/<span id="final-total">13</span></span>
+      </h2>
+      <p id="score-percent" class="font-mono text-lg mb-1">0%</p>
+      <p id="score-verdict" class="font-display italic text-xl mb-6"></p>
+      <div class="text-sm opacity-70 mb-6">Time used: <span id="time-used" class="font-mono font-bold">0:00</span></div>
+      <div class="flex gap-3 flex-wrap justify-center">
+        <button id="retry-btn" class="bg-ink text-cream px-6 py-3 font-mono text-xs font-bold tracking-widest uppercase hover:bg-burgundy transition">
+          Retake Test
+        </button>
+        <button id="review-btn" class="bg-cream border-2 border-ink px-6 py-3 font-mono text-xs font-bold tracking-widest uppercase hover:bg-ink hover:text-cream transition">
+          Review Answers
+        </button>
+      </div>
+    </div>
+
+    <div id="review-panel" class="hidden space-y-4"></div>
+  </section>
+
+  <footer class="mt-10 text-center text-xs font-mono opacity-50">
+    Practice material · Not affiliated with Criteria Corp.
+  </footer>
+</div>
+
+<script>
+// ---------- QUESTION BANK ----------
+const questions = [
+  {
+    category: "Verbal · Analogy",
+    difficulty: "Easy",
+    q: "CHEF is to RESTAURANT as TEACHER is to:",
+    choices: ["Student", "Chalkboard", "School", "Lesson", "Principal"],
+    answer: 2,
+    hint: "Turn the pair into a sentence using a verb. 'A chef works in a restaurant.'",
+    steps: [
+      "Build the relationship: 'A chef works in a restaurant.'",
+      "Apply the same verb: 'A teacher works in a ___.' → School.",
+      "Trap: 'Student' is related to teacher but isn't a workplace."
+    ]
+  },
+  {
+    category: "Verbal · Vocabulary",
+    difficulty: "Easy",
+    q: "Which word is most OPPOSITE to DILIGENT?",
+    choices: ["Careful", "Lazy", "Honest", "Quick", "Clever"],
+    answer: 1,
+    hint: "Define the word first. Diligent = hardworking, persistent.",
+    steps: [
+      "Define diligent: hardworking, careful, persistent.",
+      "Look for the antonym — not a synonym.",
+      "'Careful' is a synonym (trap). 'Lazy' is the direct opposite of hardworking."
+    ]
+  },
+  {
+    category: "Verbal · Logic",
+    difficulty: "Medium",
+    q: "All roses are flowers. Some flowers fade quickly. Therefore:",
+    choices: [
+      "All roses fade quickly",
+      "Some roses fade quickly",
+      "No roses fade quickly",
+      "Some roses may fade quickly",
+      "Flowers are roses"
+    ],
+    answer: 3,
+    hint: "On syllogisms, the safest 'may/could' answer is often correct when the premises don't guarantee anything.",
+    steps: [
+      "Roses are a subset of flowers.",
+      "'Some flowers' fade — we don't know if those 'some' include roses.",
+      "We can't guarantee (a) or (b), and we can't rule it out (c).",
+      "Only 'may fade' is logically safe."
+    ]
+  },
+  {
+    category: "Math · Percentage",
+    difficulty: "Medium",
+    q: "A shirt costs $40 after a 20% discount. What was the original price?",
+    choices: ["$48", "$50", "$52", "$60", "$45"],
+    answer: 1,
+    hint: "$40 is 80% of the original — not the full price minus 20% of $40.",
+    steps: [
+      "$40 represents 80% of the original price (100% − 20%).",
+      "Original = 40 ÷ 0.80 = $50.",
+      "Trap: 40 × 1.20 = $48 is wrong. Reversing a discount ≠ adding the same percentage."
+    ]
+  },
+  {
+    category: "Math · Number Series",
+    difficulty: "Medium",
+    q: "What comes next?  2, 6, 12, 20, 30, __",
+    choices: ["36", "40", "42", "44", "46"],
+    answer: 2,
+    hint: "Check the differences between consecutive terms.",
+    steps: [
+      "Differences: 6−2=4, 12−6=6, 20−12=8, 30−20=10.",
+      "Differences increase by 2 each step.",
+      "Next difference = 12. So 30 + 12 = 42."
+    ]
+  },
+  {
+    category: "Math · Rate",
+    difficulty: "Medium",
+    q: "If 3 workers paint 5 walls in 2 hours, how many walls can 6 workers paint in 4 hours at the same rate?",
+    choices: ["10", "15", "20", "25", "30"],
+    answer: 2,
+    hint: "Scale one variable at a time — workers, then time.",
+    steps: [
+      "Double the workers (3→6): output doubles. 5 walls → 10 walls in 2 hours.",
+      "Double the time (2h→4h): output doubles again. 10 walls → 20 walls.",
+      "Answer: 20 walls."
+    ]
+  },
+  {
+    category: "Logic · Deduction",
+    difficulty: "Easy",
+    q: "Anna is taller than Ben. Ben is taller than Carlos. Dana is shorter than Carlos. Who is tallest?",
+    choices: ["Anna", "Ben", "Carlos", "Dana", "Cannot be determined"],
+    answer: 0,
+    hint: "Write the chain: who > who > who.",
+    steps: [
+      "Chain the inequalities: Anna > Ben > Carlos > Dana.",
+      "Anna sits at the top.",
+      "Tip: always scribble these chains — don't hold them in your head."
+    ]
+  },
+  {
+    category: "Math · Profit",
+    difficulty: "Hard",
+    q: "A store buys a product for $80 and sells it for $100. What is the profit margin as a % of sale price?",
+    choices: ["15%", "20%", "25%", "30%", "33%"],
+    answer: 1,
+    hint: "Margin uses sale price as denominator. Markup uses cost.",
+    steps: [
+      "Profit = $100 − $80 = $20.",
+      "Margin on sale price = 20 ÷ 100 = 20%.",
+      "Trap: markup on cost = 20/80 = 25%. Read the question carefully — 'margin' vs 'markup'."
+    ]
+  },
+  {
+    category: "Spatial · Odd One Out",
+    difficulty: "Easy",
+    q: "Which shape is the odd one out?",
+    visual: "oddOneOut",
+    choices: ["Shape A", "Shape B", "Shape C", "Shape D", "Shape E"],
+    answer: 3,
+    hint: "Check attributes in order: shape → size → rotation → orientation → color.",
+    steps: [
+      "All shapes are triangles of the same size.",
+      "A, B, C, E point up. D points down.",
+      "Odd one out: Shape D (different orientation)."
+    ]
+  },
+  {
+    category: "Spatial · Sequence",
+    difficulty: "Medium",
+    q: "A square rotates 45° clockwise per step. Shown at 0°, 45°, 90°, 135°. What's next?",
+    visual: "rotation",
+    choices: ["90°", "135°", "180°", "225°", "270°"],
+    answer: 2,
+    hint: "Apply the transformation rule once more to the last frame.",
+    steps: [
+      "Rule: +45° clockwise each step.",
+      "Last shown: 135°.",
+      "Next: 135° + 45° = 180°."
+    ]
+  },
+  {
+    category: "Logic · Anagram",
+    difficulty: "Medium",
+    q: "If you rearrange the letters 'CIFAIPC', you get the name of a(n):",
+    choices: ["City", "Ocean", "Country", "Animal", "River"],
+    answer: 1,
+    hint: "7 letters. Common word shape. Think of major proper nouns.",
+    steps: [
+      "Count letters: 7.",
+      "Rearrange looking for familiar word patterns.",
+      "PACIFIC — the Pacific Ocean."
+    ]
+  },
+  {
+    category: "Math · Probability",
+    difficulty: "Easy",
+    q: "A bag has 3 red and 2 blue marbles. You draw one without looking. P(red)?",
+    choices: ["1/5", "2/5", "3/5", "1/2", "2/3"],
+    answer: 2,
+    hint: "Favorable outcomes ÷ total outcomes.",
+    steps: [
+      "Favorable (red) = 3.",
+      "Total = 3 + 2 = 5.",
+      "P(red) = 3/5."
+    ]
+  },
+  {
+    category: "Math · Number Series",
+    difficulty: "Hard",
+    q: "What comes next?  1, 4, 9, 16, 25, __",
+    choices: ["30", "32", "34", "36", "49"],
+    answer: 3,
+    hint: "Not arithmetic differences — look at each term itself.",
+    steps: [
+      "Terms: 1², 2², 3², 4², 5² = 1, 4, 9, 16, 25.",
+      "These are perfect squares.",
+      "Next: 6² = 36."
+    ]
+  }
+];
+
+// ---------- VISUALS ----------
+function renderVisual(type) {
+  if (type === "oddOneOut") {
+    const tri = (flipped, label) => `
+      <div class="flex flex-col items-center gap-1">
+        <svg class="shape-svg" width="50" height="50" viewBox="0 0 50 50">
+          <polygon points="${flipped ? '25,45 5,10 45,10' : '25,5 5,40 45,40'}" fill="#1a1613"/>
+        </svg>
+        <span class="font-mono text-xs opacity-60">${label}</span>
+      </div>`;
+    return `<div class="flex justify-around items-center py-4 bg-paper border border-ink">
+      ${tri(false, 'A')}${tri(false, 'B')}${tri(false, 'C')}${tri(true, 'D')}${tri(false, 'E')}
+    </div>`;
+  }
+  if (type === "rotation") {
+    const sq = (deg) => `
+      <div class="flex flex-col items-center gap-1">
+        <svg class="shape-svg" width="50" height="50" viewBox="0 0 50 50">
+          <g transform="rotate(${deg} 25 25)">
+            <rect x="10" y="10" width="30" height="30" fill="none" stroke="#1a1613" stroke-width="2.5"/>
+            <circle cx="40" cy="10" r="3" fill="#7a1f1f"/>
+          </g>
+        </svg>
+        <span class="font-mono text-xs opacity-60">${deg}°</span>
+      </div>`;
+    return `<div class="flex justify-around items-center py-4 bg-paper border border-ink">
+      ${sq(0)}${sq(45)}${sq(90)}${sq(135)}
+      <div class="flex flex-col items-center gap-1">
+        <svg width="50" height="50" viewBox="0 0 50 50">
+          <text x="25" y="30" text-anchor="middle" font-family="JetBrains Mono" font-size="24" font-weight="800" fill="#7a1f1f">?</text>
+        </svg>
+        <span class="font-mono text-xs opacity-60">next</span>
+      </div>
+    </div>`;
+  }
+  return "";
+}
+
+// ---------- STATE ----------
+let current = 0;
+let score = 0;
+let answers = []; // {selected, correct}
+let timeLeft = 300; // 5 min
+let timerId = null;
+let answered = false;
+
+const $ = (id) => document.getElementById(id);
+
+// ---------- SCREENS ----------
+$('start-btn').addEventListener('click', startQuiz);
+$('retry-btn').addEventListener('click', () => location.reload());
+$('review-btn').addEventListener('click', toggleReview);
+
+function startQuiz() {
+  $('start-screen').classList.add('hidden');
+  $('quiz-screen').classList.remove('hidden');
+  $('q-total').textContent = questions.length;
+  startTimer();
+  renderQuestion();
+}
+
+function startTimer() {
+  updateTimerDisplay();
+  timerId = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 0) {
+      clearInterval(timerId);
+      finishQuiz();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timeLeft / 60);
+  const s = timeLeft % 60;
+  const el = $('timer');
+  el.textContent = `${m}:${s.toString().padStart(2, '0')}`;
+  if (timeLeft <= 30) el.classList.add('timer-pulse', 'text-burgundy');
+}
+
+function renderQuestion() {
+  answered = false;
+  const q = questions[current];
+  $('q-num').textContent = current + 1;
+  $('progress').style.width = `${(current / questions.length) * 100}%`;
+  $('category-label').textContent = q.category;
+  const stamp = $('difficulty-stamp');
+  stamp.textContent = q.difficulty;
+  stamp.style.color = q.difficulty === 'Easy' ? 'var(--sage)' : q.difficulty === 'Hard' ? 'var(--burgundy)' : 'var(--amber)';
+  stamp.style.borderColor = stamp.style.color;
+
+  $('question-text').textContent = q.q;
+  $('question-visual').innerHTML = q.visual ? renderVisual(q.visual) : '';
+  $('hint-body').textContent = q.hint;
+
+  const choicesEl = $('choices');
+  choicesEl.innerHTML = '';
+  q.choices.forEach((c, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn w-full text-left px-4 py-3 font-display text-base flex items-center gap-3';
+    btn.innerHTML = `<span class="font-mono text-xs font-bold opacity-50 w-4">${String.fromCharCode(65+i)}</span><span>${c}</span>`;
+    btn.addEventListener('click', () => selectAnswer(i, btn));
+    choicesEl.appendChild(btn);
+  });
+
+  $('explanation').classList.add('hidden');
+  $('question-card').classList.add('fade-in');
+  setTimeout(() => $('question-card').classList.remove('fade-in'), 400);
+}
+
+function selectAnswer(idx, btn) {
+  if (answered) return;
+  answered = true;
+  const q = questions[current];
+  const correct = idx === q.answer;
+  answers.push({ selected: idx, correct });
+  if (correct) score++;
+  $('score').textContent = score;
+
+  // Mark all buttons
+  const btns = $('choices').querySelectorAll('button');
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.answer) b.classList.add('correct');
+    else if (i === idx) b.classList.add('wrong');
+  });
+
+  // Show explanation
+  const expl = $('explanation-body');
+  expl.innerHTML = q.steps.map((s, i) =>
+    `<div class="flex gap-3"><span class="font-mono font-bold text-burgundy shrink-0">${(i+1).toString().padStart(2,'0')}</span><span>${s}</span></div>`
+  ).join('');
+  $('explanation').classList.remove('hidden');
+}
+
+$('next-btn').addEventListener('click', () => {
+  current++;
+  if (current >= questions.length) {
+    finishQuiz();
+  } else {
+    renderQuestion();
+  }
+});
+
+function finishQuiz() {
+  clearInterval(timerId);
+  $('quiz-screen').classList.add('hidden');
+  $('results-screen').classList.remove('hidden');
+  $('final-score').textContent = score;
+  $('final-total').textContent = questions.length;
+  const pct = Math.round((score / questions.length) * 100);
+  $('score-percent').textContent = `${pct}%`;
+
+  let verdict = "";
+  if (pct >= 85) verdict = "Exceptional. You'd outperform most candidates.";
+  else if (pct >= 70) verdict = "Strong work. Solidly above average.";
+  else if (pct >= 50) verdict = "Middle of the pack — refine your weak category.";
+  else verdict = "Keep practicing. Focus on the explanations.";
+  $('score-verdict').textContent = verdict;
+
+  const used = 300 - timeLeft;
+  const m = Math.floor(used / 60), s = used % 60;
+  $('time-used').textContent = `${m}:${s.toString().padStart(2,'0')}`;
+
+  buildReview();
+}
+
+function buildReview() {
+  const panel = $('review-panel');
+  panel.innerHTML = answers.map((a, i) => {
+    const q = questions[i];
+    const userLetter = a.selected !== undefined ? String.fromCharCode(65 + a.selected) : '—';
+    const correctLetter = String.fromCharCode(65 + q.answer);
+    return `
+      <div class="paper-card p-5">
+        <div class="flex items-start justify-between gap-3 mb-2">
+          <div class="rule-label">Q${i+1} · ${q.category}</div>
+          <span class="font-mono text-xs font-bold ${a.correct ? 'text-sage' : 'text-burgundy'}">
+            ${a.correct ? '✓ CORRECT' : '✗ WRONG'}
+          </span>
+        </div>
+        <div class="font-display text-base mb-2">${q.q}</div>
+        <div class="text-xs font-mono mb-3 opacity-70">
+          You: <strong>${userLetter}</strong> · Correct: <strong>${correctLetter}) ${q.choices[q.answer]}</strong>
+        </div>
+        <div class="text-sm leading-relaxed space-y-1 pt-3 border-t border-dashed border-ink">
+          ${q.steps.map((s,j) => `<div class="flex gap-2"><span class="font-mono font-bold text-burgundy">${j+1}.</span><span>${s}</span></div>`).join('')}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function toggleReview() {
+  const panel = $('review-panel');
+  panel.classList.toggle('hidden');
+  $('review-btn').textContent = panel.classList.contains('hidden') ? 'Review Answers' : 'Hide Review';
+}
+</script>
+</body>
+</html>
