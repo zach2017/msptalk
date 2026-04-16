@@ -4,38 +4,73 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Museum Self-Guided Tour Manager</title>
+<title>Old Town Montgomery Self-Guided Tours</title>
 <script src="https://cdn.tailwindcss.com"></script>
+<script>
+  // Brand palette inspired by Landmarks Foundation / Old Alabama Town:
+  //   hunter green primary, warm cream background, antique sepia accents.
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          brand: {
+            50:  '#F5EFE0',  // cream (page bg)
+            100: '#EBE2CB',
+            200: '#D6C8A6',
+            300: '#B8A57B',
+            400: '#8B6F47',  // warm brown
+            500: '#5B6E4C',  // sage
+            600: '#3F5A3E',  // green mid
+            700: '#2E4A34',  // primary green
+            800: '#223A28',  // deep green
+            900: '#17291C',  // darkest
+          },
+          sepia: {
+            50:  '#FAF5E9',
+            100: '#F0E6CC',
+            600: '#8B6F47',
+            700: '#6B4F2E',
+          }
+        },
+        fontFamily: {
+          serif: ['Georgia', 'ui-serif', 'serif'],
+        }
+      }
+    }
+  }
+</script>
 <style>
   /* Small helper for hidden file input */
   .sr-file { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+  body { background-color: #FAF5E9; }
 </style>
 </head>
-<body class="bg-slate-50 min-h-screen text-slate-800">
+<body class="min-h-screen text-brand-900">
 
   <!-- ============================= HEADER ============================= -->
 
-  <header class="bg-white border-b border-slate-200 shadow-sm">
-    <div class="max-w-7xl mx-auto px-6 py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+  <header class="bg-brand-700 text-brand-50 shadow-md">
+    <div class="max-w-7xl mx-auto px-6 py-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-semibold text-slate-900">Museum Self-Guided Tour Manager</h1>
-        <p class="text-sm text-slate-500 mt-1">Manage tour sites, Bluetooth beacons, and associated media.</p>
+        <div class="text-xs uppercase tracking-[0.25em] text-brand-200 mb-1">Landmarks Foundation &middot; Montgomery, Alabama</div>
+        <h1 class="text-3xl font-serif font-semibold text-white">Old Town Montgomery Self-Guided Tours</h1>
+        <p class="text-sm text-brand-100 mt-1">Manage tour sites, Bluetooth beacons, and associated media.</p>
       </div>
       <div class="flex flex-wrap gap-2">
-        <button id="btn-add" class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700 transition">
+        <button id="btn-add" class="px-4 py-2 bg-sepia-600 text-white text-sm font-medium rounded-md hover:bg-sepia-700 transition shadow-sm">
           + Add Site
         </button>
-        <button id="btn-sample" class="px-4 py-2 bg-white border border-slate-300 text-sm font-medium rounded-md hover:bg-slate-50 transition">
+        <button id="btn-sample" class="px-4 py-2 bg-brand-50 border border-brand-200 text-brand-800 text-sm font-medium rounded-md hover:bg-white transition">
           Load Sample Data
         </button>
-        <button id="btn-import" class="px-4 py-2 bg-white border border-slate-300 text-sm font-medium rounded-md hover:bg-slate-50 transition">
+        <button id="btn-import" class="px-4 py-2 bg-brand-50 border border-brand-200 text-brand-800 text-sm font-medium rounded-md hover:bg-white transition">
           Import JSON
         </button>
         <input type="file" id="file-import" accept="application/json" class="sr-file" />
-        <button id="btn-export" class="px-4 py-2 bg-white border border-slate-300 text-sm font-medium rounded-md hover:bg-slate-50 transition">
+        <button id="btn-export" class="px-4 py-2 bg-brand-50 border border-brand-200 text-brand-800 text-sm font-medium rounded-md hover:bg-white transition">
           Export JSON
         </button>
-        <button id="btn-clear" class="px-4 py-2 bg-white border border-red-300 text-red-600 text-sm font-medium rounded-md hover:bg-red-50 transition">
+        <button id="btn-clear" class="px-4 py-2 bg-brand-800 border border-brand-900 text-brand-100 text-sm font-medium rounded-md hover:bg-brand-900 transition">
           Clear All
         </button>
       </div>
@@ -45,75 +80,82 @@
   <!-- ============================= MAIN ============================= -->
 
   <main class="max-w-7xl mx-auto px-6 py-8">
-    <div class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
-      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h2 class="text-lg font-medium text-slate-900">Tour Sites</h2>
-        <span id="site-count" class="text-sm text-slate-500">0 sites</span>
+    <div class="bg-white border border-brand-200 rounded-lg shadow-sm overflow-hidden">
+      <div class="px-6 py-4 border-b border-brand-200 flex items-center justify-between bg-brand-50">
+        <h2 class="text-lg font-serif font-semibold text-brand-800">Tour Sites</h2>
+        <span id="site-count" class="text-sm text-brand-700">0 sites</span>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
-          <thead class="bg-slate-50 text-slate-600">
+          <thead class="bg-brand-50 text-brand-700 border-b border-brand-200">
             <tr>
-              <th class="text-left font-medium px-6 py-3">Title</th>
-              <th class="text-left font-medium px-6 py-3">Beacon ID</th>
-              <th class="text-center font-medium px-4 py-3">Text</th>
-              <th class="text-center font-medium px-4 py-3">Audio</th>
-              <th class="text-center font-medium px-4 py-3">Video</th>
-              <th class="text-right font-medium px-6 py-3">Actions</th>
+              <th class="text-left font-semibold uppercase tracking-wider text-xs px-6 py-3">Title</th>
+              <th class="text-left font-semibold uppercase tracking-wider text-xs px-6 py-3">Beacon ID</th>
+              <th class="text-center font-semibold uppercase tracking-wider text-xs px-4 py-3">Text</th>
+              <th class="text-center font-semibold uppercase tracking-wider text-xs px-4 py-3">Audio</th>
+              <th class="text-center font-semibold uppercase tracking-wider text-xs px-4 py-3">Video</th>
+              <th class="text-right font-semibold uppercase tracking-wider text-xs px-6 py-3">Actions</th>
             </tr>
           </thead>
-          <tbody id="sites-tbody" class="divide-y divide-slate-100">
+          <tbody id="sites-tbody" class="divide-y divide-brand-100">
             <!-- Rows injected here -->
           </tbody>
         </table>
-        <div id="empty-state" class="hidden px-6 py-16 text-center text-slate-500">
+        <div id="empty-state" class="hidden px-6 py-16 text-center text-brand-600">
           <p class="text-base">No sites yet.</p>
           <p class="text-sm mt-1">Click <span class="font-medium">Add Site</span> or <span class="font-medium">Load Sample Data</span> to get started.</p>
         </div>
       </div>
     </div>
+
+```
+<footer class="mt-8 text-center text-xs text-brand-600">
+  Landmarks Foundation &middot; 301 Columbus St., Montgomery, AL 36104 &middot; 334.240.4500
+</footer>
+```
+
   </main>
 
   <!-- ============================= EDIT MODAL ============================= -->
 
-  <div id="edit-modal" class="hidden fixed inset-0 bg-slate-900/50 z-40 flex items-center justify-center p-4">
+  <div id="edit-modal" class="hidden fixed inset-0 bg-brand-900/60 z-40 flex items-center justify-center p-4">
     <div class="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h3 id="edit-title" class="text-lg font-medium text-slate-900">Add Site</h3>
-        <button data-close-modal="edit-modal" class="text-slate-400 hover:text-slate-600 text-2xl leading-none">&times;</button>
+      <div class="px-6 py-4 border-b border-brand-200 flex items-center justify-between bg-brand-50">
+        <h3 id="edit-title" class="text-lg font-serif font-semibold text-brand-800">Add Site</h3>
+        <button data-close-modal="edit-modal" class="text-brand-500 hover:text-brand-800 text-2xl leading-none">&times;</button>
       </div>
       <form id="edit-form" class="px-6 py-5 space-y-4">
         <input type="hidden" id="field-id" />
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Site Title *</label>
+          <label class="block text-sm font-medium text-brand-800 mb-1">Site Title *</label>
           <input id="field-title" type="text" required
-            class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+            class="w-full border border-brand-200 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600" />
         </div>
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Bluetooth Beacon ID *</label>
+          <label class="block text-sm font-medium text-brand-800 mb-1">Bluetooth Beacon ID *</label>
           <input id="field-beacon" type="text" required placeholder="e.g. BEACON-001 or UUID"
-            class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+            class="w-full border border-brand-200 rounded-md px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600" />
         </div>
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Text Description</label>
+          <label class="block text-sm font-medium text-brand-800 mb-1">Text Description</label>
           <textarea id="field-text" rows="5"
-            class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+            class="w-full border border-brand-200 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600"></textarea>
         </div>
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Audio URL</label>
+          <label class="block text-sm font-medium text-brand-800 mb-1">Audio URL</label>
           <input id="field-audio" type="url" placeholder="https://.../clip.mp3"
-            class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+            class="w-full border border-brand-200 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600" />
         </div>
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Video URL</label>
+          <label class="block text-sm font-medium text-brand-800 mb-1">Video URL</label>
           <input id="field-video" type="url" placeholder="https://.../clip.mp4"
-            class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+            class="w-full border border-brand-200 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600" />
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" data-close-modal="edit-modal"
-            class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50">Cancel</button>
+            class="px-4 py-2 text-sm font-medium text-brand-800 bg-white border border-brand-200 rounded-md hover:bg-brand-50">Cancel</button>
           <button type="submit"
-            class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-md hover:bg-indigo-700">Save Site</button>
+            class="px-4 py-2 text-sm font-medium text-white bg-brand-700 rounded-md hover:bg-brand-800 shadow-sm">Save Site</button>
         </div>
       </form>
     </div>
@@ -121,27 +163,27 @@
 
   <!-- ============================= VIEW MODAL ============================= -->
 
-  <div id="view-modal" class="hidden fixed inset-0 bg-slate-900/50 z-40 flex items-center justify-center p-4">
+  <div id="view-modal" class="hidden fixed inset-0 bg-brand-900/60 z-40 flex items-center justify-center p-4">
     <div class="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h3 id="view-title" class="text-lg font-medium text-slate-900">Site</h3>
-        <button data-close-modal="view-modal" class="text-slate-400 hover:text-slate-600 text-2xl leading-none">&times;</button>
+      <div class="px-6 py-4 border-b border-brand-200 flex items-center justify-between bg-brand-50">
+        <h3 id="view-title" class="text-lg font-serif font-semibold text-brand-800">Site</h3>
+        <button data-close-modal="view-modal" class="text-brand-500 hover:text-brand-800 text-2xl leading-none">&times;</button>
       </div>
       <div class="px-6 py-5 space-y-4">
         <div>
-          <div class="text-xs uppercase tracking-wide text-slate-500 font-medium">Beacon ID</div>
-          <div id="view-beacon" class="font-mono text-sm text-slate-800 mt-1"></div>
+          <div class="text-xs uppercase tracking-wide text-brand-500 font-semibold">Beacon ID</div>
+          <div id="view-beacon" class="font-mono text-sm text-brand-800 mt-1"></div>
         </div>
         <div id="view-text-wrap">
-          <div class="text-xs uppercase tracking-wide text-slate-500 font-medium">Description</div>
-          <p id="view-text" class="text-sm text-slate-700 mt-1 whitespace-pre-wrap"></p>
+          <div class="text-xs uppercase tracking-wide text-brand-500 font-semibold">Description</div>
+          <p id="view-text" class="text-sm text-brand-800 mt-1 whitespace-pre-wrap leading-relaxed"></p>
         </div>
         <div id="view-audio-wrap" class="hidden">
-          <div class="text-xs uppercase tracking-wide text-slate-500 font-medium mb-2">Audio</div>
+          <div class="text-xs uppercase tracking-wide text-brand-500 font-semibold mb-2">Audio</div>
           <audio id="view-audio" controls class="w-full"></audio>
         </div>
         <div id="view-video-wrap" class="hidden">
-          <div class="text-xs uppercase tracking-wide text-slate-500 font-medium mb-2">Video</div>
+          <div class="text-xs uppercase tracking-wide text-brand-500 font-semibold mb-2">Video</div>
           <video id="view-video" controls class="w-full rounded-md bg-black"></video>
         </div>
       </div>
@@ -150,7 +192,7 @@
 
   <!-- ============================= TOAST ============================= -->
 
-  <div id="toast" class="hidden fixed bottom-6 right-6 bg-slate-900 text-white text-sm px-4 py-2 rounded-md shadow-lg z-50"></div>
+  <div id="toast" class="hidden fixed bottom-6 right-6 bg-brand-800 text-brand-50 text-sm px-4 py-2 rounded-md shadow-lg z-50"></div>
 
 <script>
 /* =======================================================================
@@ -165,7 +207,7 @@
  * ===================================================================== */
 
 // -------------------- Config --------------------
-const STORAGE_KEY = 'museum_tour_sites_v1';
+const STORAGE_KEY = 'old_town_montgomery_tours_v1';
 
 // -------------------- DataService (swap for API later) --------------------
 //
@@ -228,15 +270,15 @@ const DataService = {
   },
 };
 
-// -------------------- Sample Data --------------------
+// -------------------- Sample Data (Old Alabama Town sites) --------------------
 function buildSampleData() {
   const now = new Date().toISOString();
   return [
     {
       id: crypto.randomUUID(),
-      title: 'The Grand Entrance Hall',
+      title: 'Lucas Tavern',
       beaconId: 'BEACON-001',
-      text: 'Welcome to the Grand Entrance Hall, built in 1892 from hand-carved Vermont marble. Notice the domed ceiling, which features a mural depicting the founding of the museum.',
+      text: 'Lucas Tavern is the oldest building in Montgomery and your starting point for the tour. Originally built around 1818 along the Old Federal Road, it once hosted the Marquis de Lafayette in 1825. Pick up your ticket here and begin your journey through 19th-century Alabama.',
       audioUrl: 'https://www.w3.org/2010/05/sound/sound_90.mp3',
       videoUrl: '',
       createdAt: now,
@@ -244,9 +286,9 @@ function buildSampleData() {
     },
     {
       id: crypto.randomUUID(),
-      title: 'Egyptian Antiquities Gallery',
+      title: 'Ordeman-Mitchell-Shaw House',
       beaconId: 'BEACON-002',
-      text: 'This gallery houses artifacts spanning over three thousand years of Egyptian history, including a rare sarcophagus from the 18th dynasty and a collection of ceremonial canopic jars.',
+      text: 'This elegant 1850s townhouse complex showcases the urban life of a prosperous Montgomery family before the Civil War. Tour the main house, detached kitchen, slave quarters, carriage house, and period gardens to understand the full household economy of the antebellum South.',
       audioUrl: 'https://www.w3.org/2010/05/sound/sound_90.mp3',
       videoUrl: 'https://www.w3schools.com/html/mov_bbb.mp4',
       createdAt: now,
@@ -254,9 +296,9 @@ function buildSampleData() {
     },
     {
       id: crypto.randomUUID(),
-      title: 'Impressionist Wing',
+      title: 'The Working Block',
       beaconId: 'BEACON-003',
-      text: 'Featuring works by Monet, Renoir, and Degas, the Impressionist Wing captures the revolutionary artistic movement of late 19th-century France.',
+      text: 'Step into Alabama’s craft traditions. The Working Block features a blacksmith shop, carpenter shop, cotton gin, gristmill, and print shop — each preserved to show the trades that built frontier Alabama. Watch demonstrations of ironwork and wood joinery on select days.',
       audioUrl: '',
       videoUrl: '',
       createdAt: now,
@@ -264,11 +306,31 @@ function buildSampleData() {
     },
     {
       id: crypto.randomUUID(),
-      title: 'Hall of Dinosaurs',
+      title: 'The Living Block',
       beaconId: 'BEACON-004',
-      text: 'Stand face-to-face with a full Tyrannosaurus Rex skeleton discovered in Montana in 1988. Interactive displays explain the ecosystem of the late Cretaceous period.',
+      text: 'The Living Block centers on rural domestic life: a dogtrot cabin, shotgun house, one-room schoolhouse, country church, and doctor’s office. Together these buildings tell the story of everyday Alabamians in the late 1800s and early 1900s.',
       audioUrl: '',
       videoUrl: 'https://www.w3schools.com/html/mov_bbb.mp4',
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: crypto.randomUUID(),
+      title: 'Drugstore Museum',
+      beaconId: 'BEACON-005',
+      text: 'Inside this restored 1890s drugstore, you’ll find original apothecary cabinets, patent medicines, and the marble soda fountain that served generations of Montgomery customers. A time capsule of medical practice before modern pharmacy.',
+      audioUrl: 'https://www.w3.org/2010/05/sound/sound_90.mp3',
+      videoUrl: '',
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: crypto.randomUUID(),
+      title: 'Grange Hall',
+      beaconId: 'BEACON-006',
+      text: 'Built in 1890, this meeting hall served the Patrons of Husbandry — a fraternal order that organized rural Alabama farmers. It hosted dances, political rallies, and community gatherings, making it the social heart of the countryside.',
+      audioUrl: '',
+      videoUrl: '',
       createdAt: now,
       updatedAt: now,
     },
@@ -315,25 +377,25 @@ async function renderTable() {
   empty.classList.add('hidden');
 
   tbody.innerHTML = sites.map(s => `
-    <tr class="hover:bg-slate-50">
+    <tr class="hover:bg-brand-50">
       <td class="px-6 py-3">
-        <div class="font-medium text-slate-900">${escapeHtml(s.title)}</div>
+        <div class="font-medium text-brand-900">${escapeHtml(s.title)}</div>
       </td>
-      <td class="px-6 py-3 font-mono text-xs text-slate-600">${escapeHtml(s.beaconId)}</td>
+      <td class="px-6 py-3 font-mono text-xs text-brand-700">${escapeHtml(s.beaconId)}</td>
       <td class="px-4 py-3 text-center">
-        <span class="inline-flex ${s.text ? 'text-indigo-600' : 'text-slate-300'}" title="${s.text ? 'Has text' : 'No text'}">${Icons.text}</span>
-      </td>
-      <td class="px-4 py-3 text-center">
-        <span class="inline-flex ${s.audioUrl ? 'text-indigo-600' : 'text-slate-300'}" title="${s.audioUrl ? 'Has audio' : 'No audio'}">${Icons.audio}</span>
+        <span class="inline-flex ${s.text ? 'text-brand-700' : 'text-brand-200'}" title="${s.text ? 'Has text' : 'No text'}">${Icons.text}</span>
       </td>
       <td class="px-4 py-3 text-center">
-        <span class="inline-flex ${s.videoUrl ? 'text-indigo-600' : 'text-slate-300'}" title="${s.videoUrl ? 'Has video' : 'No video'}">${Icons.video}</span>
+        <span class="inline-flex ${s.audioUrl ? 'text-brand-700' : 'text-brand-200'}" title="${s.audioUrl ? 'Has audio' : 'No audio'}">${Icons.audio}</span>
+      </td>
+      <td class="px-4 py-3 text-center">
+        <span class="inline-flex ${s.videoUrl ? 'text-brand-700' : 'text-brand-200'}" title="${s.videoUrl ? 'Has video' : 'No video'}">${Icons.video}</span>
       </td>
       <td class="px-6 py-3 text-right">
         <div class="inline-flex items-center gap-1">
-          <button data-action="view" data-id="${s.id}" class="px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 rounded">View</button>
-          <button data-action="edit" data-id="${s.id}" class="px-2.5 py-1 text-xs font-medium text-indigo-600 hover:bg-indigo-50 rounded">Edit</button>
-          <button data-action="delete" data-id="${s.id}" class="px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50 rounded">Delete</button>
+          <button data-action="view" data-id="${s.id}" class="px-2.5 py-1 text-xs font-medium text-brand-800 hover:bg-brand-100 rounded">View</button>
+          <button data-action="edit" data-id="${s.id}" class="px-2.5 py-1 text-xs font-medium text-sepia-700 hover:bg-sepia-50 rounded">Edit</button>
+          <button data-action="delete" data-id="${s.id}" class="px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-50 rounded">Delete</button>
         </div>
       </td>
     </tr>
@@ -425,7 +487,7 @@ async function exportJson() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `museum-tour-${new Date().toISOString().slice(0,10)}.json`;
+  a.download = `old-town-montgomery-tours-${new Date().toISOString().slice(0,10)}.json`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
