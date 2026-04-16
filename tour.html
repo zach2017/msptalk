@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Museum Self-Guided Tour Manager</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  /* Small helper for hidden file input */
+  .sr-file { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+</style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800">
+
+  <!-- ============================= HEADER ============================= -->
+
+  <header class="bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-6 py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-semibold text-slate-900">Museum Self-Guided Tour Manager</h1>
+        <p class="text-sm text-slate-500 mt-1">Manage tour sites, Bluetooth beacons, and associated media.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="btn-add" class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700 transition">
+          + Add Site
+        </button>
+        <button id="btn-sample" class="px-4 py-2 bg-white border border-slate-300 text-sm font-medium rounded-md hover:bg-slate-50 transition">
+          Load Sample Data
+        </button>
+        <button id="btn-import" class="px-4 py-2 bg-white border border-slate-300 text-sm font-medium rounded-md hover:bg-slate-50 transition">
+          Import JSON
+        </button>
+        <input type="file" id="file-import" accept="application/json" class="sr-file" />
+        <button id="btn-export" class="px-4 py-2 bg-white border border-slate-300 text-sm font-medium rounded-md hover:bg-slate-50 transition">
+          Export JSON
+        </button>
+        <button id="btn-clear" class="px-4 py-2 bg-white border border-red-300 text-red-600 text-sm font-medium rounded-md hover:bg-red-50 transition">
+          Clear All
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================= MAIN ============================= -->
+
+  <main class="max-w-7xl mx-auto px-6 py-8">
+    <div class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h2 class="text-lg font-medium text-slate-900">Tour Sites</h2>
+        <span id="site-count" class="text-sm text-slate-500">0 sites</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 text-slate-600">
+            <tr>
+              <th class="text-left font-medium px-6 py-3">Title</th>
+              <th class="text-left font-medium px-6 py-3">Beacon ID</th>
+              <th class="text-center font-medium px-4 py-3">Text</th>
+              <th class="text-center font-medium px-4 py-3">Audio</th>
+              <th class="text-center font-medium px-4 py-3">Video</th>
+              <th class="text-right font-medium px-6 py-3">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="sites-tbody" class="divide-y divide-slate-100">
+            <!-- Rows injected here -->
+          </tbody>
+        </table>
+        <div id="empty-state" class="hidden px-6 py-16 text-center text-slate-500">
+          <p class="text-base">No sites yet.</p>
+          <p class="text-sm mt-1">Click <span class="font-medium">Add Site</span> or <span class="font-medium">Load Sample Data</span> to get started.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============================= EDIT MODAL ============================= -->
+
+  <div id="edit-modal" class="hidden fixed inset-0 bg-slate-900/50 z-40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="edit-title" class="text-lg font-medium text-slate-900">Add Site</h3>
+        <button data-close-modal="edit-modal" class="text-slate-400 hover:text-slate-600 text-2xl leading-none">&times;</button>
+      </div>
+      <form id="edit-form" class="px-6 py-5 space-y-4">
+        <input type="hidden" id="field-id" />
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Site Title *</label>
+          <input id="field-title" type="text" required
+            class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Bluetooth Beacon ID *</label>
+          <input id="field-beacon" type="text" required placeholder="e.g. BEACON-001 or UUID"
+            class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Text Description</label>
+          <textarea id="field-text" rows="5"
+            class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Audio URL</label>
+          <input id="field-audio" type="url" placeholder="https://.../clip.mp3"
+            class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Video URL</label>
+          <input id="field-video" type="url" placeholder="https://.../clip.mp4"
+            class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="edit-modal"
+            class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50">Cancel</button>
+          <button type="submit"
+            class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-md hover:bg-indigo-700">Save Site</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================= VIEW MODAL ============================= -->
+
+  <div id="view-modal" class="hidden fixed inset-0 bg-slate-900/50 z-40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="view-title" class="text-lg font-medium text-slate-900">Site</h3>
+        <button data-close-modal="view-modal" class="text-slate-400 hover:text-slate-600 text-2xl leading-none">&times;</button>
+      </div>
+      <div class="px-6 py-5 space-y-4">
+        <div>
+          <div class="text-xs uppercase tracking-wide text-slate-500 font-medium">Beacon ID</div>
+          <div id="view-beacon" class="font-mono text-sm text-slate-800 mt-1"></div>
+        </div>
+        <div id="view-text-wrap">
+          <div class="text-xs uppercase tracking-wide text-slate-500 font-medium">Description</div>
+          <p id="view-text" class="text-sm text-slate-700 mt-1 whitespace-pre-wrap"></p>
+        </div>
+        <div id="view-audio-wrap" class="hidden">
+          <div class="text-xs uppercase tracking-wide text-slate-500 font-medium mb-2">Audio</div>
+          <audio id="view-audio" controls class="w-full"></audio>
+        </div>
+        <div id="view-video-wrap" class="hidden">
+          <div class="text-xs uppercase tracking-wide text-slate-500 font-medium mb-2">Video</div>
+          <video id="view-video" controls class="w-full rounded-md bg-black"></video>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================= TOAST ============================= -->
+
+  <div id="toast" class="hidden fixed bottom-6 right-6 bg-slate-900 text-white text-sm px-4 py-2 rounded-md shadow-lg z-50"></div>
+
+<script>
+/* =======================================================================
+ * MUSEUM TOUR MANAGER
+ *
+ * Architecture:
+ *  - DataService: abstract CRUD layer. Currently backed by localStorage.
+ *    To switch to an HTTP API later, replace the method bodies (signatures
+ *    already return Promises, so callers need no changes).
+ *  - UI layer: render table, open modals, handle events.
+ *  - Sample data + Import/Export helpers.
+ * ===================================================================== */
+
+// -------------------- Config --------------------
+const STORAGE_KEY = 'museum_tour_sites_v1';
+
+// -------------------- DataService (swap for API later) --------------------
+//
+// Future API version might look like:
+//   async list() { const r = await fetch(`${API_BASE}/sites`); return r.json(); }
+//   async create(site) { const r = await fetch(`${API_BASE}/sites`, {method:'POST', body: JSON.stringify(site)}); return r.json(); }
+//   ...etc.
+//
+const DataService = {
+  async list() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  },
+  async get(id) {
+    const all = await this.list();
+    return all.find(s => s.id === id) || null;
+  },
+  async create(site) {
+    const all = await this.list();
+    const now = new Date().toISOString();
+    const newSite = {
+      id: crypto.randomUUID(),
+      title: site.title || '',
+      beaconId: site.beaconId || '',
+      text: site.text || '',
+      audioUrl: site.audioUrl || '',
+      videoUrl: site.videoUrl || '',
+      createdAt: now,
+      updatedAt: now,
+    };
+    all.push(newSite);
+    await this._saveAll(all);
+    return newSite;
+  },
+  async update(id, patch) {
+    const all = await this.list();
+    const idx = all.findIndex(s => s.id === id);
+    if (idx === -1) throw new Error('Site not found: ' + id);
+    all[idx] = { ...all[idx], ...patch, updatedAt: new Date().toISOString() };
+    await this._saveAll(all);
+    return all[idx];
+  },
+  async remove(id) {
+    const all = await this.list();
+    const filtered = all.filter(s => s.id !== id);
+    await this._saveAll(filtered);
+    return true;
+  },
+  async replaceAll(sites) {
+    await this._saveAll(sites);
+    return sites;
+  },
+  async clear() {
+    await this._saveAll([]);
+    return true;
+  },
+  // Private
+  async _saveAll(sites) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(sites));
+  },
+};
+
+// -------------------- Sample Data --------------------
+function buildSampleData() {
+  const now = new Date().toISOString();
+  return [
+    {
+      id: crypto.randomUUID(),
+      title: 'The Grand Entrance Hall',
+      beaconId: 'BEACON-001',
+      text: 'Welcome to the Grand Entrance Hall, built in 1892 from hand-carved Vermont marble. Notice the domed ceiling, which features a mural depicting the founding of the museum.',
+      audioUrl: 'https://www.w3.org/2010/05/sound/sound_90.mp3',
+      videoUrl: '',
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: crypto.randomUUID(),
+      title: 'Egyptian Antiquities Gallery',
+      beaconId: 'BEACON-002',
+      text: 'This gallery houses artifacts spanning over three thousand years of Egyptian history, including a rare sarcophagus from the 18th dynasty and a collection of ceremonial canopic jars.',
+      audioUrl: 'https://www.w3.org/2010/05/sound/sound_90.mp3',
+      videoUrl: 'https://www.w3schools.com/html/mov_bbb.mp4',
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: crypto.randomUUID(),
+      title: 'Impressionist Wing',
+      beaconId: 'BEACON-003',
+      text: 'Featuring works by Monet, Renoir, and Degas, the Impressionist Wing captures the revolutionary artistic movement of late 19th-century France.',
+      audioUrl: '',
+      videoUrl: '',
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: crypto.randomUUID(),
+      title: 'Hall of Dinosaurs',
+      beaconId: 'BEACON-004',
+      text: 'Stand face-to-face with a full Tyrannosaurus Rex skeleton discovered in Montana in 1988. Interactive displays explain the ecosystem of the late Cretaceous period.',
+      audioUrl: '',
+      videoUrl: 'https://www.w3schools.com/html/mov_bbb.mp4',
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
+}
+
+// -------------------- Icons (inline SVG) --------------------
+const Icons = {
+  text: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>`,
+  audio: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M17.95 6.05a8.5 8.5 0 010 11.9M6 10h2l4-4v12l-4-4H6a2 2 0 01-2-2v0a2 2 0 012-2z"/></svg>`,
+  video: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>`,
+};
+
+// -------------------- UI Helpers --------------------
+function $(id) { return document.getElementById(id); }
+
+function openModal(id) { $(id).classList.remove('hidden'); }
+function closeModal(id) { $(id).classList.add('hidden'); }
+
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.add('hidden'), 2500);
+}
+
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// -------------------- Render --------------------
+async function renderTable() {
+  const sites = await DataService.list();
+  const tbody = $('sites-tbody');
+  const empty = $('empty-state');
+  $('site-count').textContent = `${sites.length} site${sites.length === 1 ? '' : 's'}`;
+
+  if (sites.length === 0) {
+    tbody.innerHTML = '';
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+
+  tbody.innerHTML = sites.map(s => `
+    <tr class="hover:bg-slate-50">
+      <td class="px-6 py-3">
+        <div class="font-medium text-slate-900">${escapeHtml(s.title)}</div>
+      </td>
+      <td class="px-6 py-3 font-mono text-xs text-slate-600">${escapeHtml(s.beaconId)}</td>
+      <td class="px-4 py-3 text-center">
+        <span class="inline-flex ${s.text ? 'text-indigo-600' : 'text-slate-300'}" title="${s.text ? 'Has text' : 'No text'}">${Icons.text}</span>
+      </td>
+      <td class="px-4 py-3 text-center">
+        <span class="inline-flex ${s.audioUrl ? 'text-indigo-600' : 'text-slate-300'}" title="${s.audioUrl ? 'Has audio' : 'No audio'}">${Icons.audio}</span>
+      </td>
+      <td class="px-4 py-3 text-center">
+        <span class="inline-flex ${s.videoUrl ? 'text-indigo-600' : 'text-slate-300'}" title="${s.videoUrl ? 'Has video' : 'No video'}">${Icons.video}</span>
+      </td>
+      <td class="px-6 py-3 text-right">
+        <div class="inline-flex items-center gap-1">
+          <button data-action="view" data-id="${s.id}" class="px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 rounded">View</button>
+          <button data-action="edit" data-id="${s.id}" class="px-2.5 py-1 text-xs font-medium text-indigo-600 hover:bg-indigo-50 rounded">Edit</button>
+          <button data-action="delete" data-id="${s.id}" class="px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50 rounded">Delete</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// -------------------- Edit Modal --------------------
+function openEditModal(site = null) {
+  $('edit-title').textContent = site ? 'Edit Site' : 'Add Site';
+  $('field-id').value = site?.id || '';
+  $('field-title').value = site?.title || '';
+  $('field-beacon').value = site?.beaconId || '';
+  $('field-text').value = site?.text || '';
+  $('field-audio').value = site?.audioUrl || '';
+  $('field-video').value = site?.videoUrl || '';
+  openModal('edit-modal');
+  setTimeout(() => $('field-title').focus(), 50);
+}
+
+async function handleEditSubmit(e) {
+  e.preventDefault();
+  const id = $('field-id').value;
+  const data = {
+    title: $('field-title').value.trim(),
+    beaconId: $('field-beacon').value.trim(),
+    text: $('field-text').value.trim(),
+    audioUrl: $('field-audio').value.trim(),
+    videoUrl: $('field-video').value.trim(),
+  };
+  if (!data.title || !data.beaconId) {
+    toast('Title and Beacon ID are required.');
+    return;
+  }
+  try {
+    if (id) {
+      await DataService.update(id, data);
+      toast('Site updated.');
+    } else {
+      await DataService.create(data);
+      toast('Site added.');
+    }
+    closeModal('edit-modal');
+    renderTable();
+  } catch (err) {
+    console.error(err);
+    toast('Error saving site.');
+  }
+}
+
+// -------------------- View Modal --------------------
+async function openViewModal(id) {
+  const site = await DataService.get(id);
+  if (!site) return;
+  $('view-title').textContent = site.title;
+  $('view-beacon').textContent = site.beaconId;
+
+  if (site.text) {
+    $('view-text').textContent = site.text;
+    $('view-text-wrap').classList.remove('hidden');
+  } else {
+    $('view-text-wrap').classList.add('hidden');
+  }
+
+  const audioEl = $('view-audio');
+  if (site.audioUrl) {
+    audioEl.src = site.audioUrl;
+    $('view-audio-wrap').classList.remove('hidden');
+  } else {
+    audioEl.removeAttribute('src');
+    $('view-audio-wrap').classList.add('hidden');
+  }
+
+  const videoEl = $('view-video');
+  if (site.videoUrl) {
+    videoEl.src = site.videoUrl;
+    $('view-video-wrap').classList.remove('hidden');
+  } else {
+    videoEl.removeAttribute('src');
+    $('view-video-wrap').classList.add('hidden');
+  }
+
+  openModal('view-modal');
+}
+
+// -------------------- Import / Export --------------------
+async function exportJson() {
+  const sites = await DataService.list();
+  const blob = new Blob([JSON.stringify(sites, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `museum-tour-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('Exported JSON.');
+}
+
+async function importJsonFile(file) {
+  try {
+    const text = await file.text();
+    const parsed = JSON.parse(text);
+    if (!Array.isArray(parsed)) throw new Error('JSON must be an array of sites.');
+    // Normalize & give IDs where missing
+    const now = new Date().toISOString();
+    const sites = parsed.map(s => ({
+      id: s.id || crypto.randomUUID(),
+      title: s.title || '',
+      beaconId: s.beaconId || '',
+      text: s.text || '',
+      audioUrl: s.audioUrl || '',
+      videoUrl: s.videoUrl || '',
+      createdAt: s.createdAt || now,
+      updatedAt: s.updatedAt || now,
+    }));
+    await DataService.replaceAll(sites);
+    renderTable();
+    toast(`Imported ${sites.length} site${sites.length === 1 ? '' : 's'}.`);
+  } catch (err) {
+    console.error(err);
+    toast('Import failed: ' + err.message);
+  }
+}
+
+// -------------------- Event Wiring --------------------
+function wireUp() {
+  // Header buttons
+  $('btn-add').addEventListener('click', () => openEditModal(null));
+
+  $('btn-sample').addEventListener('click', async () => {
+    if (!confirm('Load sample data? This replaces all current sites.')) return;
+    await DataService.replaceAll(buildSampleData());
+    renderTable();
+    toast('Sample data loaded.');
+  });
+
+  $('btn-clear').addEventListener('click', async () => {
+    if (!confirm('Delete all sites? This cannot be undone.')) return;
+    await DataService.clear();
+    renderTable();
+    toast('All sites cleared.');
+  });
+
+  $('btn-export').addEventListener('click', exportJson);
+
+  $('btn-import').addEventListener('click', () => $('file-import').click());
+  $('file-import').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (file) importJsonFile(file);
+    e.target.value = ''; // reset so same file can be re-imported
+  });
+
+  // Modal close buttons
+  document.querySelectorAll('[data-close-modal]').forEach(btn => {
+    btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+  });
+
+  // Click outside modal to close
+  ['edit-modal', 'view-modal'].forEach(mid => {
+    $(mid).addEventListener('click', (e) => {
+      if (e.target.id === mid) closeModal(mid);
+    });
+  });
+
+  // Edit form submit
+  $('edit-form').addEventListener('submit', handleEditSubmit);
+
+  // Table action delegation
+  $('sites-tbody').addEventListener('click', async (e) => {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    const action = btn.dataset.action;
+
+    if (action === 'view') {
+      openViewModal(id);
+    } else if (action === 'edit') {
+      const site = await DataService.get(id);
+      if (site) openEditModal(site);
+    } else if (action === 'delete') {
+      const site = await DataService.get(id);
+      if (site && confirm(`Delete "${site.title}"?`)) {
+        await DataService.remove(id);
+        renderTable();
+        toast('Site deleted.');
+      }
+    }
+  });
+
+  // Escape key closes modals
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeModal('edit-modal');
+      closeModal('view-modal');
+    }
+  });
+}
+
+// -------------------- Init --------------------
+async function init() {
+  wireUp();
+  // First-run convenience: seed with sample data if empty
+  const existing = await DataService.list();
+  if (existing.length === 0) {
+    await DataService.replaceAll(buildSampleData());
+  }
+  renderTable();
+}
+
+init();
+</script>
+
+</body>
+</html>
